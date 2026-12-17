@@ -1,0 +1,43 @@
+id: cfn-s3-public-acl
+info:
+  name: "CloudFormation S3 bucket ACL grants public access"
+  severity: high
+  cwe: CWE-284
+  description: >
+    `AccessControl: PublicRead` / `PublicReadWrite` / `AuthenticatedRead` exposes the
+    bucket to the internet or to every AWS account. Public buckets are a leading cause of
+    data breaches.
+  remediation: "Use `Private` (or no ACL with BucketOwnerEnforced) and a PublicAccessBlockConfiguration with all four flags true."
+  references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+  tags: [cloudformation, aws, iac, exposure]
+target:
+  types: [cloudformation]
+matchers:
+  - type: structure
+    query: 'Resources.*.Properties.AccessControl'
+    value-regex: '^(PublicRead|PublicReadWrite|AuthenticatedRead)$'
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Site:
+          Type: AWS::S3::Bucket
+          Properties:
+            AccessControl: PublicRead
+  - file: template.json
+    expect: match
+    content: |
+      {"AWSTemplateFormatVersion":"2010-09-09","Resources":{"Site":{"Type":"AWS::S3::Bucket","Properties":{"AccessControl":"PublicReadWrite"}}}}
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Site:
+          Type: AWS::S3::Bucket
+          Properties:
+            AccessControl: Private
+            BucketName: !Sub ${AWS::StackName}-site

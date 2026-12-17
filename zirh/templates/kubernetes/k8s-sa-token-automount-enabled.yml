@@ -1,0 +1,34 @@
+id: k8s-sa-token-automount-enabled
+info:
+  name: ServiceAccount API token auto-mount explicitly enabled (review)
+  severity: info
+  cwe: CWE-269
+  description: >
+    `automountServiceAccountToken: true` puts an API token into every pod using it. Pods
+    that do not talk to the Kubernetes API should not carry a token an attacker can steal.
+  remediation: >
+    Set `automountServiceAccountToken: false` and enable it only on workloads that need API access.
+  references:
+    - https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#opt-out-of-api-credential-automounting
+  tags: [kubernetes, least-privilege]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: '**.automountServiceAccountToken'
+    equals: [true]
+tests:
+  - file: sa.yaml
+    expect: match
+    content: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: web}
+      automountServiceAccountToken: true
+  - file: sa.yaml
+    expect: no-match
+    content: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata: {name: web}
+      automountServiceAccountToken: false

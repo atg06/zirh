@@ -1,0 +1,29 @@
+id: dockerfile-ssh-exposed
+info:
+  name: Image exposes or runs an SSH server
+  severity: low
+  cwe: CWE-284
+  description: >
+    Running sshd inside an application container adds an unnecessary remote login
+    surface and usually long-lived credentials baked into the image.
+  remediation: Remove sshd; use `docker exec` / `kubectl exec` for debugging.
+  references:
+    - https://docs.docker.com/build/building/best-practices/
+  tags: [docker, containers, attack-surface]
+target:
+  types: [dockerfile]
+matchers:
+  - type: regex
+    regex: ['(?im)^[ \t]*EXPOSE[ \t]+(?:\S+[ \t]+)*22(?:/tcp)?(?=\s|$)', '(?im)^[ \t]*(RUN|CMD|ENTRYPOINT)\b.*\b(openssh-server|sshd)\b']
+tests:
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM ubuntu:24.04
+      RUN apt-get install -y openssh-server
+      EXPOSE 22
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM ubuntu:24.04
+      EXPOSE 8080

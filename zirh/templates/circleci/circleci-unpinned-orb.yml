@@ -1,0 +1,40 @@
+id: circleci-unpinned-orb
+info:
+  name: "CircleCI orb is not pinned to a version"
+  severity: medium
+  cwe: CWE-829
+  description: >
+    `org/orb@volatile`, a dev version or an orb without a version resolves to whatever was
+    published last. A compromised or hijacked orb runs inside your job with its secrets.
+  remediation: "Pin the orb to an exact semver (`org/orb@5.1.0`) and review updates."
+  references:
+    - https://circleci.com/docs/orb-concepts/#orb-versioning
+  tags: [circleci, ci, supply-chain, pinning]
+target:
+  types: [circleci]
+matchers:
+  - type: structure
+    query: 'orbs.*'
+    value-regex: '(@volatile$|@dev:|^[^@]+$)'
+tests:
+  - file: .circleci/config.yml
+    expect: match
+    content: |
+      version: 2.1
+      orbs:
+        node: circleci/node@volatile
+      jobs: {}
+  - file: .circleci/config.yml
+    expect: match
+    content: |
+      version: 2.1
+      orbs:
+        node: circleci/node
+      jobs: {}
+  - file: .circleci/config.yml
+    expect: no-match
+    content: |
+      version: 2.1
+      orbs:
+        node: circleci/node@5.2.0
+      jobs: {}

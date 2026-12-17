@@ -1,0 +1,31 @@
+id: gitlab-ci-image-latest
+info:
+  name: GitLab CI job image uses the mutable "latest" tag
+  severity: low
+  cwe: CWE-829
+  description: >
+    `image: something:latest` (or no tag) changes underneath you; builds are not
+    reproducible and a compromised upstream image enters your pipeline silently.
+  remediation: Pin images to a version and, ideally, a digest (`image@sha256:...`).
+  references:
+    - https://docs.gitlab.com/ci/yaml/#image
+  tags: [gitlab-ci, ci, supply-chain, pinning, containers]
+target:
+  types: [gitlab-ci]
+matchers:
+  - type: structure
+    query: ['image', 'image.name', '*.image', '*.image.name']
+    value-regex: '(:latest$|^[^:@$]+$)'
+tests:
+  - file: .gitlab-ci.yml
+    expect: match
+    content: |
+      test:
+        image: node:latest
+        script: [npm test]
+  - file: .gitlab-ci.yml
+    expect: no-match
+    content: |
+      test:
+        image: node:22.11-alpine
+        script: [npm test]

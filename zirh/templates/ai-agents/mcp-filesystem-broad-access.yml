@@ -1,0 +1,29 @@
+id: mcp-filesystem-broad-access
+info:
+  name: MCP server granted the whole disk or home directory
+  severity: medium
+  cwe: CWE-732
+  description: >
+    The server is given `/`, `~`, a drive root or the user's home directory. A
+    prompt-injected agent can then read SSH keys, cloud credentials, browser profiles
+    and every other project — far more than the task needs.
+  remediation: Pass only the specific project directories the agent should work in.
+  references:
+    - https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem
+  tags: [ai-agent, mcp, least-privilege]
+target:
+  types: [mcp-config, vscode-settings, claude-settings, claude-plugin]
+scope: '**.mcpServers|servers|context_servers|mcp_servers.*'
+matchers:
+  - type: structure
+    query: ['args.*', 'command.args.*']
+    value-regex: '^(/|~|~/|\$HOME/?|\$\{HOME\}/?|%USERPROFILE%\\?|\$\{userHome\}/?|[A-Za-z]:[\\/]?|/Users/[^/]+/?|/home/[^/]+/?|C:[\\/]+Users[\\/]+[^\\/]+[\\/]?)$'
+tests:
+  - file: claude_desktop_config.json
+    expect: match
+    content: |
+      {"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/alice"]}}}
+  - file: claude_desktop_config.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/alice/code/my-app"]}}}

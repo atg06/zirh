@@ -1,0 +1,29 @@
+id: claude-settings-broad-allow
+info:
+  name: Claude Code pre-approves unrestricted shell or risky commands
+  severity: medium
+  cwe: CWE-276
+  description: >
+    The permission allow-list contains `Bash`, `Bash(*)` or prefixes such as
+    `Bash(curl:*)`, `Bash(sudo:*)`, `Bash(rm:*)`, `Bash(python:*)`, `Bash(node:*)`.
+    Any command matching them runs without a prompt, which defeats the permission
+    system against prompt injection.
+  remediation: Allow-list exact, low-risk commands (e.g. `Bash(npm run test:*)`) and keep network, interpreter and destructive commands behind a prompt.
+  references:
+    - https://code.claude.com/docs/en/iam#tool-specific-permission-rules
+  tags: [ai-agent, claude-code, permissions]
+target:
+  types: [claude-settings]
+matchers:
+  - type: structure
+    query: 'permissions.allow.*'
+    value-regex: '^(Bash|Bash\((\*|:\*|\*\*)\)|Bash\((sudo|su|curl|wget|rm|bash|sh|zsh|python3?|node|npx|eval|ssh|scp|nc|chmod|dd|powershell|pwsh)(\s*:?\s*\*)?\)|\*)$'
+tests:
+  - file: .claude/settings.json
+    expect: match
+    content: |
+      {"permissions": {"allow": ["Bash(npm test:*)", "Bash(curl:*)"]}}
+  - file: .claude/settings.json
+    expect: no-match
+    content: |
+      {"permissions": {"allow": ["Bash(npm test:*)", "Bash(git status)", "Read"]}}

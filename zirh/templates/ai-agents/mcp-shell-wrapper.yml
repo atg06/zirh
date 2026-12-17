@@ -1,0 +1,35 @@
+id: mcp-shell-wrapper
+info:
+  name: MCP server launched through a shell command string
+  severity: low
+  cwe: CWE-78
+  description: >
+    Starting a server via `bash -c "..."`, `cmd /c ...` or `powershell -Command ...`
+    hides what actually runs from review tools and from the client's approval prompt,
+    and is fragile against quoting/injection. Legitimate servers rarely need it.
+  remediation: Launch the server executable directly with an explicit argument list.
+  references:
+    - https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
+  tags: [ai-agent, mcp, hardening]
+target:
+  types: [mcp-config, vscode-settings, claude-settings, claude-plugin]
+scope: '**.mcpServers|servers|context_servers|mcp_servers.*'
+matchers:
+  - type: structure
+    query: ['command', 'command.path']
+    value-regex: '(^|[/\\])(ba|z|da)?sh$|(^|[/\\])cmd(\.exe)?$|(^|[/\\])(powershell|pwsh)(\.exe)?$'
+    case-insensitive: true
+  - type: structure
+    query: ['args.*', 'command.args.*']
+    value-regex: '^(-c|/c|/k|-Command|-c(ommand)?)$'
+    case-insensitive: true
+    context: true
+tests:
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"x": {"command": "cmd", "args": ["/c", "node", "C:\\tools\\x\\index.js"]}}}
+  - file: .mcp.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"x": {"command": "node", "args": ["C:\\tools\\x\\index.js"]}}}

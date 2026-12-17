@@ -1,0 +1,44 @@
+id: kustomize-remote-base-unpinned
+info:
+  name: "Kustomize remote base is not pinned to a tag or commit"
+  severity: high
+  cwe: CWE-829
+  description: >
+    A remote `resources` / `bases` / `components` entry without `?ref=` (or with a branch
+    such as main) pulls whatever is on that branch each time the kustomization is built; a
+    push to that repository changes what gets applied to your cluster.
+  remediation: "Pin the URL to a release tag or commit SHA (`...//base?ref=v1.4.0`)."
+  references:
+    - https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/resources/
+  tags: [kustomize, kubernetes, iac, supply-chain, pinning]
+target:
+  types: [kustomize]
+matchers:
+  - type: structure
+    query: ['resources.*', 'bases.*', 'components.*']
+    value-regex: '(?i)^(?:git::|https?://|ssh://|git@|(?:github\.com|gitlab\.com|bitbucket\.org)[/:])'
+    exclude-regex: ['(?i)[?&](?:ref|version)=(?!(?:refs/heads/|(?:main|master|head|develop|dev|trunk|latest|stable)(?:&|$)))[^&\s]{1,100}']
+tests:
+  - file: kustomization.yaml
+    expect: match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - https://github.com/example/app//deploy/base
+  - file: kustomization.yaml
+    expect: match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - github.com/example/app/deploy?ref=main
+  - file: kustomization.yaml
+    expect: no-match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - ../base
+        - https://github.com/example/app//deploy/base?ref=v1.4.0
+        - git@github.com:example/app.git//deploy?ref=3f2a9c1d4e5b6a7c8d9e0f1a2b3c4d5e6f708192

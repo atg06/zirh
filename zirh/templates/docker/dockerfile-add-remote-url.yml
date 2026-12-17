@@ -1,0 +1,28 @@
+id: dockerfile-add-remote-url
+info:
+  name: ADD fetches a remote URL without checksum
+  severity: low
+  cwe: CWE-494
+  description: >
+    `ADD https://...` downloads at build time with no integrity verification unless
+    `--checksum` is given.
+  remediation: Use `ADD --checksum=sha256:<hash> <url> <dest>` or download and verify in a RUN step.
+  references:
+    - https://docs.docker.com/reference/dockerfile/#add---checksum
+  tags: [docker, containers, supply-chain, integrity]
+target:
+  types: [dockerfile]
+matchers:
+  - type: regex
+    regex: '(?im)^[ \t]*ADD[ \t](?![^\n]*--checksum)[ \t]*(?:--\S+[ \t]+)*https?://'
+tests:
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM alpine:3.20
+      ADD https://example.com/tool.tgz /opt/
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM alpine:3.20
+      ADD --checksum=sha256:24454f830cdb571e2c4ad15481119c43b3cafd48dd869a9b2945d1036d1dc68d https://example.com/tool.tgz /opt/

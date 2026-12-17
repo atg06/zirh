@@ -1,0 +1,54 @@
+id: tf-iam-wildcard
+info:
+  name: IAM policy allows every action ("*")
+  severity: high
+  cwe: CWE-269
+  description: >
+    An IAM policy statement grants `Action = "*"` (administrator access). Any
+    compromise of the principal becomes full account compromise.
+  remediation: Grant the specific actions and resources needed; use IAM Access Analyzer policy generation to find them.
+  references:
+    - https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege
+  tags: [terraform, aws, iac, iam, least-privilege]
+target:
+  types: [terraform, json]
+matchers:
+  - type: regex
+    regex:
+      # HCL: data "aws_iam_policy_document" statement blocks (effect defaults to Allow)
+      - '(?m)^[ \t]*statement[ \t]*\{(?![^{}]*\beffect[ \t]*=[ \t]*"Deny")(?=[^{}]*\bactions[ \t]*=[ \t]*\[[ \t]*"\*"[ \t]*\])'
+      # JSON / jsonencode objects with Effect Allow and Action "*"
+      - '\{(?=[^{}]*"?Effect"?[ \t]*[:=][ \t]*"Allow")(?=[^{}]*"?Action"?[ \t]*[:=][ \t]*\[?[ \t]*"\*"[ \t]*[\],\n}])'
+tests:
+  - file: iam.tf
+    expect: no-match
+    content: |
+      data "aws_iam_policy_document" "deny_all" {
+        statement {
+          effect    = "Deny"
+          actions   = ["*"]
+          resources = ["*"]
+        }
+      }
+  - file: policy.json
+    expect: match
+    content: |
+      {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}
+  - file: iam.tf
+    expect: match
+    content: |
+      data "aws_iam_policy_document" "admin" {
+        statement {
+          actions   = ["*"]
+          resources = ["*"]
+        }
+      }
+  - file: iam.tf
+    expect: no-match
+    content: |
+      data "aws_iam_policy_document" "read" {
+        statement {
+          actions   = ["s3:GetObject"]
+          resources = ["arn:aws:s3:::my-bucket/*"]
+        }
+      }

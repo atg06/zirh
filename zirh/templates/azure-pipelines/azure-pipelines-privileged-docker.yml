@@ -1,0 +1,45 @@
+id: azure-pipelines-privileged-docker
+info:
+  name: "Azure Pipelines runs a privileged / host-mounting container"
+  severity: high
+  cwe: CWE-250
+  description: >
+    `--privileged`, a mounted `docker.sock`, `--cap-add SYS_ADMIN` or host namespaces in
+    container `options` or `docker run` give the job root-equivalent control of the build
+    agent, and any compromised dependency can escape to it.
+  remediation: "Remove the flag; use rootless builds (kaniko, buildah) or a dedicated ephemeral agent when Docker-in-Docker is unavoidable."
+  references:
+    - https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+  tags: [azure-pipelines, ci, containers, privileged]
+target:
+  types: [azure-pipelines]
+matchers:
+  - type: structure
+    query: ['**.options', '**.script', '**.bash', '**.pwsh', '**.powershell']
+    value-regex: '(?i)--privileged|docker\.sock|--cap-add[ =]{1,3}(SYS_ADMIN|ALL)\b|--(pid|net|network|ipc)[ =]{1,3}host\b'
+tests:
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      resources:
+        containers:
+          - container: b
+            image: ubuntu:24.04
+            options: --privileged
+      steps:
+        - script: make
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      steps:
+        - script: docker run -v /var/run/docker.sock:/var/run/docker.sock img
+  - file: azure-pipelines.yml
+    expect: no-match
+    content: |
+      resources:
+        containers:
+          - container: b
+            image: ubuntu:24.04
+            options: --cpus 2
+      steps:
+        - script: docker run --rm img

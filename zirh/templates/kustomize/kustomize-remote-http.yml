@@ -1,0 +1,35 @@
+id: kustomize-remote-http
+info:
+  name: "Kustomize remote resource is fetched over plain http://"
+  severity: high
+  cwe: CWE-319
+  description: >
+    A `resources` / `bases` / `components` entry over `http://` has no transport
+    integrity: anyone on the path can replace the manifests that are applied to your
+    cluster.
+  remediation: "Use https:// or an SSH git URL pinned to a tag or commit."
+  references:
+    - https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/resources/
+  tags: [kustomize, kubernetes, iac, transport]
+target:
+  types: [kustomize]
+matchers:
+  - type: structure
+    query: ['resources.*', 'bases.*', 'components.*', 'patches.*.path']
+    value-regex: '(?i)^http://'
+tests:
+  - file: kustomization.yaml
+    expect: match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - http://example.com/base.yaml
+  - file: kustomization.yaml
+    expect: no-match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      resources:
+        - https://example.com/base.yaml
+        - deployment.yaml

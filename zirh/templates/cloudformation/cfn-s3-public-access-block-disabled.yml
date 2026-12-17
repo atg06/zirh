@@ -1,0 +1,43 @@
+id: cfn-s3-public-access-block-disabled
+info:
+  name: "CloudFormation S3 Public Access Block flag is false"
+  severity: high
+  cwe: CWE-284
+  description: >
+    Setting `BlockPublicAcls`, `BlockPublicPolicy`, `IgnorePublicAcls` or
+    `RestrictPublicBuckets` to false lets ACLs or policies expose the bucket publicly.
+  remediation: "Set all four PublicAccessBlockConfiguration flags to true."
+  references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+  tags: [cloudformation, aws, iac, exposure]
+target:
+  types: [cloudformation]
+matchers:
+  - type: structure
+    query: 'Resources.*.Properties.PublicAccessBlockConfiguration.*'
+    equals: [false]
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        B:
+          Type: AWS::S3::Bucket
+          Properties:
+            PublicAccessBlockConfiguration:
+              BlockPublicAcls: false
+              BlockPublicPolicy: true
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        B:
+          Type: AWS::S3::Bucket
+          Properties:
+            PublicAccessBlockConfiguration:
+              BlockPublicAcls: true
+              BlockPublicPolicy: true
+              IgnorePublicAcls: true
+              RestrictPublicBuckets: true

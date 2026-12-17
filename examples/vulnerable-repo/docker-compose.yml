@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres:17
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_PASSWORD: Sup3rS3cret!
+  agent:
+    image: example/agent:1.0
+    privileged: true
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]

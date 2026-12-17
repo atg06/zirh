@@ -1,0 +1,28 @@
+id: claude-settings-enable-all-project-mcp
+info:
+  name: Claude Code auto-trusts every MCP server in project files
+  severity: medium
+  cwe: CWE-829
+  description: >
+    `enableAllProjectMcpServers: true` starts every server listed in a repository's
+    `.mcp.json` without asking. Cloning a malicious repository (or merging a PR that
+    adds a server) then launches attacker-chosen programs.
+  remediation: Remove the setting and approve project MCP servers individually (`enabledMcpjsonServers`).
+  references:
+    - https://code.claude.com/docs/en/settings
+  tags: [ai-agent, claude-code, mcp, permissions]
+target:
+  types: [claude-settings, mcp-config]
+matchers:
+  - type: structure
+    query: '**.enableAllProjectMcpServers'
+    equals: [true]
+tests:
+  - file: .claude/settings.json
+    expect: match
+    content: |
+      {"enableAllProjectMcpServers": true}
+  - file: .claude/settings.json
+    expect: no-match
+    content: |
+      {"enabledMcpjsonServers": ["github"]}

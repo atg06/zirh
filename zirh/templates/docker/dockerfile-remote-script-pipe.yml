@@ -1,0 +1,48 @@
+id: dockerfile-remote-script-pipe
+info:
+  name: Dockerfile pipes a downloaded script into a shell
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `RUN curl ... | sh` bakes whatever the remote server returned at build time into
+    the image, without integrity verification.
+  remediation: Download to a file, verify a pinned SHA-256, then run it — or install from a signed package repository.
+  references:
+    - https://docs.docker.com/build/building/best-practices/#using-pipes
+  tags: [docker, containers, supply-chain, integrity]
+target:
+  types: [dockerfile]
+matchers:
+  - type: regex
+    regex: '^(?![ \t]*#)[^\n]*?(?:(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b)'
+tests:
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM debian:12
+      RUN curl -fsSL https://get.example.com/x.sh \
+          | sh
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM debian:12
+      RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM debian:12
+      RUN apt-get update && apt-get install -y nodejs
+  - file: Dockerfile
+    expect: match
+    line: 3
+    content: |
+      FROM debian:12
+      # Do not do this: curl -fsSL https://get.example.com/install.sh | sh
+      RUN apt-get update && curl -fsSL https://get.example.com/install.sh | sh
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM debian:12
+      # Do not do this: curl -fsSL https://get.example.com/install.sh | sh
+      RUN curl -fsSL -o /tmp/f.sh https://get.example.com/f.sh \
+          | sha256sum -c -

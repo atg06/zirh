@@ -1,0 +1,33 @@
+id: vscode-chat-auto-approve
+info:
+  name: VS Code / Copilot agent tools auto-approved ("YOLO mode")
+  severity: high
+  cwe: CWE-276
+  description: >
+    `chat.tools.autoApprove` / `chat.tools.global.autoApprove` lets the agent run
+    terminal commands and every tool without confirmation. Prompt injection from a
+    web page, issue or file then becomes code execution — the setting was abused in
+    CVE-2025-53773 by having the agent enable it itself.
+  remediation: Set it to false and approve tools individually; use `chat.tools.terminal.autoApprove` with a narrow allow-list instead.
+  references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2025-53773
+    - https://code.visualstudio.com/docs/copilot/chat/chat-tools#_tool-approval
+  tags: [ai-agent, vscode, copilot, permissions]
+target:
+  types: [vscode-settings]
+matchers:
+  - type: structure
+    query: ['`chat.tools.autoApprove`', '`chat.tools.global.autoApprove`', 'chat.tools.autoApprove', 'chat.tools.global.autoApprove']
+    equals: [true]
+tests:
+  - file: .vscode/settings.json
+    expect: match
+    content: |
+      {
+        // let the agent go
+        "chat.tools.autoApprove": true,
+      }
+  - file: .vscode/settings.json
+    expect: no-match
+    content: |
+      {"chat.tools.autoApprove": false, "editor.formatOnSave": true}

@@ -1,0 +1,32 @@
+id: tf-encryption-disabled
+info:
+  name: Storage encryption explicitly disabled
+  severity: medium
+  cwe: CWE-311
+  description: >
+    `encrypted = false` / `storage_encrypted = false` (EBS, RDS, EFS, ...) stores data
+    unencrypted at rest, failing most compliance baselines and exposing snapshots.
+  remediation: Set the encryption flag to true (and preferably a customer-managed KMS key).
+  references:
+    - https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html
+  tags: [terraform, aws, iac, encryption]
+target:
+  types: [terraform]
+matchers:
+  - type: regex
+    regex: '(?m)^[ \t]*(encrypted|storage_encrypted|encrypt_at_rest|enable_encryption|kms_encryption_enabled)\s*=\s*false\b'
+tests:
+  - file: ebs.tf
+    expect: match
+    content: |
+      resource "aws_ebs_volume" "v" {
+        size      = 40
+        encrypted = false
+      }
+  - file: ebs.tf
+    expect: no-match
+    content: |
+      resource "aws_ebs_volume" "v" {
+        size      = 40
+        encrypted = true
+      }

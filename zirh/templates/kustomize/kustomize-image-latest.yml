@@ -1,0 +1,35 @@
+id: kustomize-image-latest
+info:
+  name: "Kustomize image override uses the \"latest\" tag"
+  severity: low
+  cwe: CWE-829
+  description: >
+    `images[].newTag: latest` re-introduces a floating tag that kustomize was meant to
+    pin; a re-pushed image changes what runs in the cluster.
+  remediation: "Set `newTag` to an immutable version or use `digest:`."
+  references:
+    - https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/
+  tags: [kustomize, kubernetes, iac, supply-chain, pinning]
+target:
+  types: [kustomize]
+matchers:
+  - type: structure
+    query: 'images.*.newTag'
+    value-regex: '(?i)^latest$'
+tests:
+  - file: kustomization.yaml
+    expect: match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      images:
+        - name: app
+          newTag: latest
+  - file: kustomization.yaml
+    expect: no-match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      images:
+        - name: app
+          newTag: 1.4.2

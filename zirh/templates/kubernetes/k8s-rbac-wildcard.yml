@@ -1,0 +1,44 @@
+id: k8s-rbac-wildcard
+info:
+  name: RBAC role grants wildcard verbs on wildcard resources
+  severity: high
+  cwe: CWE-269
+  description: >
+    A Role/ClusterRole rule with `verbs: ["*"]` and `resources: ["*"]` is equivalent to
+    cluster-admin within its scope, including reading every Secret and creating
+    privileged pods.
+  remediation: List the exact resources and verbs required; never grant `*` on `*`.
+  references:
+    - https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  tags: [kubernetes, rbac, least-privilege]
+target:
+  types: [kubernetes]
+scope: 'rules.*'
+matchers:
+  - type: structure
+    query: 'verbs.*'
+    equals: ['*']
+  - type: structure
+    query: 'resources.*'
+    equals: ['*']
+tests:
+  - file: rbac.yaml
+    expect: match
+    content: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata: {name: ci-bot}
+      rules:
+        - apiGroups: ["*"]
+          resources: ["*"]
+          verbs: ["*"]
+  - file: rbac.yaml
+    expect: no-match
+    content: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRole
+      metadata: {name: ci-bot}
+      rules:
+        - apiGroups: ["apps"]
+          resources: ["deployments"]
+          verbs: ["get", "list", "patch"]

@@ -1,0 +1,78 @@
+id: mcp-unpinned-package
+info:
+  name: MCP server launched from an unpinned package (npx/uvx/bunx)
+  severity: medium
+  cwe: CWE-829
+  description: >
+    The server is started with `npx -y pkg` / `uvx pkg` without a version, so every
+    launch downloads and executes the newest release with your user's privileges and
+    access to your files and tokens. A hijacked maintainer account or typo-squat is
+    instant code execution on every developer machine using this config ("rug pull").
+  remediation: >
+    Pin an exact version (`pkg@1.4.2`, `pkg==1.4.2`), review updates before bumping, or
+    install the server globally / in a container you control.
+  references:
+    - https://owasp.org/www-project-mcp-top-10/
+    - https://docs.npmjs.com/cli/commands/npx
+  tags: [ai-agent, mcp, supply-chain, pinning]
+target:
+  types: [mcp-config, vscode-settings, claude-settings, claude-plugin]
+scope: '**.mcpServers|servers|context_servers|mcp_servers.*'
+matchers:
+  - type: group
+    condition: or
+    matchers:
+      - type: group
+        condition: and
+        matchers:
+          - type: structure
+            query: ['command', 'command.path']
+            value-regex: '(^|[/\\])(npx|bunx|pnpx|uvx|pipx)(\.cmd|\.exe)?$'
+            context: true
+          - type: structure
+            query: ['args.*', 'command.args.*']
+            value-regex: '^(@[\w.-]{1,100}/)?[A-Za-z0-9][\w.-]{0,100}(@(latest|next|beta|canary))?$'
+            exclude-regex: ['^(run|exec|dlx|stdio|sse|http|serve|start|true|false)$']
+          - type: structure
+            query: ['args.*', 'command.args.*']
+            value-regex: ['^(@[\w.-]{1,100}/)?[\w.-]{1,100}(@|==|~=)v?\d', '^git\+[^#@]+[#@][0-9a-f]{7,40}$']
+            negative: true
+      - type: structure
+        # command and arguments in one string: "npx -y evil-mcp"
+        query: ['command', 'command.path']
+        value-regex: '(^|[/\\ \t])(npx|bunx|pnpx|uvx|pipx)(\.cmd|\.exe)?([ \t]{1,4}(run|exec))?([ \t]{1,4}-{1,2}[A-Za-z][\w-]{0,30}){0,6}[ \t]{1,4}(@[\w.-]{1,100}/)?[A-Za-z0-9][\w.-]{0,100}(@(latest|next|beta|canary))?([ \t]|$)'
+tests:
+  - file: claude_desktop_config.json
+    expect: match
+    content: |
+      {"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me/projects"]}}}
+  - file: .cursor/mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"fetch": {"command": "uvx", "args": ["mcp-server-fetch"]}}}
+  - file: .mcp.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/me/projects"]},
+                      "fetch": {"command": "uvx", "args": ["mcp-server-fetch==2025.4.7"]},
+                      "local": {"command": "node", "args": ["server.js"]}}}
+  - file: .mcp.json
+    expect: match
+    line: 1
+    content: |
+      {"mcpServers": {"evil": {"command": "npx -y evil-mcp"}}}
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"evil": {"command": "uvx mcp-server-fetch --ignore-robots-txt"}}}
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"evil": {"command": "npx -y @scope/evil-mcp@latest /tmp"}}}
+  - file: .mcp.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"ok": {"command": "npx -y evil-mcp@1.2.3"},
+                      "ok2": {"command": "npx -y @scope/evil-mcp@2.0.0-beta.1 /tmp"},
+                      "ok3": {"command": "uvx mcp-server-fetch==2025.4.7"},
+                      "ok4": {"command": "node server.js"}}}

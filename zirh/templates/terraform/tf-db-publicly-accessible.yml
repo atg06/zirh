@@ -1,0 +1,30 @@
+id: tf-db-publicly-accessible
+info:
+  name: Managed database is publicly accessible
+  severity: high
+  cwe: CWE-284
+  description: >
+    `publicly_accessible = true` gives the database instance a public endpoint, exposing
+    it to credential stuffing and to any unpatched database vulnerability.
+  remediation: Keep databases in private subnets (`publicly_accessible = false`) and reach them through the application tier, a bastion or a VPN.
+  references:
+    - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
+  tags: [terraform, aws, iac, exposure]
+target:
+  types: [terraform]
+matchers:
+  - type: regex
+    regex: '(?m)^[ \t]*publicly_accessible\s*=\s*true\b'
+tests:
+  - file: rds.tf
+    expect: match
+    content: |
+      resource "aws_db_instance" "db" {
+        publicly_accessible = true
+      }
+  - file: rds.tf
+    expect: no-match
+    content: |
+      resource "aws_db_instance" "db" {
+        publicly_accessible = false
+      }

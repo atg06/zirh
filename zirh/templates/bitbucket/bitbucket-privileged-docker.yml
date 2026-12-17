@@ -1,0 +1,38 @@
+id: bitbucket-privileged-docker
+info:
+  name: "Bitbucket step runs a privileged / host-mounting container"
+  severity: high
+  cwe: CWE-250
+  description: >
+    `--privileged`, a mounted `docker.sock`, `--cap-add SYS_ADMIN` or host namespaces in a
+    script give the step root-equivalent control of the runner; a compromised dependency
+    can escape to it.
+  remediation: "Remove the flag; use the built-in `docker` service or rootless builds."
+  references:
+    - https://support.atlassian.com/bitbucket-cloud/docs/run-docker-commands-in-bitbucket-pipelines/
+  tags: [bitbucket-pipelines, ci, containers, privileged]
+target:
+  types: [bitbucket-pipelines]
+matchers:
+  - type: structure
+    query: ['**.script', '**.script.*']
+    value-regex: '(?i)--privileged|docker\.sock|--cap-add[ =]{1,3}(SYS_ADMIN|ALL)\b|--(pid|net|network|ipc)[ =]{1,3}host\b'
+tests:
+  - file: bitbucket-pipelines.yml
+    expect: match
+    content: |
+      pipelines:
+        default:
+          - step:
+              services: [docker]
+              script:
+                - docker run --privileged img
+  - file: bitbucket-pipelines.yml
+    expect: no-match
+    content: |
+      pipelines:
+        default:
+          - step:
+              services: [docker]
+              script:
+                - docker build -t img .

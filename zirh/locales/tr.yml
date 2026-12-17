@@ -1,0 +1,574 @@
+# Zirh — Türkçe dil dosyası.
+# Eksik anahtarlar otomatik olarak İngilizce'ye düşer. Yeni dil eklemek için bu dosyayı
+# kopyalayıp <dil-kodu>.yml olarak çevirin (bkz. docs/LOCALIZATION.md).
+language: Türkçe
+ui:
+  severity.critical: KRİTİK
+  severity.high: YÜKSEK
+  severity.medium: ORTA
+  severity.low: DÜŞÜK
+  severity.info: BİLGİ
+  fix: "çözüm:"
+  summary: "{findings} bulgu, {files} dosya, {templates} şablon, {seconds}s"
+  suppressed: "{n} bulgu baseline ile bastırıldı"
+  parse_errors: "{n} dosya ayrıştırılamadı (yapısal kontroller atlandı; regex kontrolleri çalıştı). Liste için --verbose."
+  unparsable: "Ayrıştırılamayan dosyalar:"
+  skipped_files: "Atlanan dosya ve dizinler:"
+  hidden_decoded: "gizli metin çözüldü"
+  demoted: "test/örnek/doküman/vendor yolu: {severity} seviyesinden düşürüldü"
+  md.title: "Zirh güvenlik taraması"
+  md.clean: "{files} dosyada bulgu yok ({templates} şablon)."
+  md.severity: Önem
+  md.finding: Bulgu
+  md.location: Konum
+  md.template: Şablon
+  md.howto: Nasıl düzeltilir
+  templates.count: "{n} şablon. En çok kullanılan etiketler:"
+  html.title: "Zirh güvenlik raporu"
+  html.search: "Bulgularda ara..."
+  html.severity: Önem
+  html.tag: Etiket
+  html.file: Dosya
+  html.all: tümü
+  html.theme: Tema
+  html.no_results: "Filtrelere uyan bulgu yok."
+  html.fix: Nasıl düzeltilir
+  html.references: Kaynaklar
+  html.showing: Gösterilen
+  html.findings: Bulgu
+  html.files: Taranan dosya
+  html.templates: Şablon
+  html.clean: "Bulgu yok."
+  html.reset: Sıfırla
+  suppressed_inline: "{n} bulgu satır içi zirh-ignore yorumlarıyla bastırıldı"
+  cli.error: "zirh: hata: {msg}"
+  cli.internal: "zirh: iç hata: {kind}: {msg} (ayrıntı için ZIRH_DEBUG=1 ayarlayın)"
+  cli.path_not_found: "zirh: yol bulunamadı: {path}"
+  cli.no_templates: "zirh: hiç şablon seçilmedi"
+  cli.no_files: "zirh: uyarı: hiç dosya taranmadı (yolları ve 'exclude' desenlerini kontrol edin)"
+  cli.skipped_warn: "zirh: uyarı: {n} dosya atlandı (ikili, --max-file-size sınırından büyük veya okunamaz); {d} dizin okunamadı"
+  cli.change_mode: "zirh: değişiklik modu: {files} değişen dosya; değişiklik dışındaki {hidden} bulgu gizlendi"
+  cli.baseline_wrote: "zirh: {n} bulgu baseline dosyasına yazıldı: {path}"
+  cli.no_template: "zirh: {id!r} şablonu yok"
+  templates.created: "oluşturuldu: {path}\nsonraki adım: zirh templates validate {path}"
+  templates.validated: "{ok} şablon geçti, {bad} başarısız"
+  fix.exclusive: "zirh: --write ve --dry-run birlikte kullanılamaz"
+  fix.verb_applied: uygulandı
+  fix.verb_available: uygulanabilir
+  fix.summary: "zirh fix: {files} dosyada {applied} düzeltme {verb}; {skipped} atlandı; {manual} elle düzeltme"
+  fix.skipped_line: "  atlandı  {where} {tid}: {why}"
+  fix.manual_line: "  elle     {where} {tid}: {hint}"
+  fix.incomplete: "zirh: {file} dosyasında düzeltilebilir bulgular kaldı (sınıra ulaşıldı veya doğrulanamadı); `zirh fix` komutunu yeniden çalıştırıp dosyayı inceleyin"
+  fix.reason.unsupported: "bu desen otomatik düzeltmeyi desteklemiyor"
+  fix.reason.unconfirmed: "yeniden tarama düzeltmeyi doğrulamadı; geri alındı"
+  fix.reason.limit: "düzeltilebilir bulgu kaldı (düzeltme sınırına ulaşıldı); zirh fix komutunu yeniden çalıştırın"
+  fix.hint.dockerfile-latest-tag: "temel imajı açık bir sürüme veya digest'e sabitleyin (FROM imaj:1.2.3 veya imaj@sha256:...)"
+  fix.hint.mcp-unpinned-package: "paketi args içinde kesin sürüme sabitleyin (örneğin paket@1.2.3) ve kullanmadan önce inceleyin"
+
+_rotate: &rotate >-
+  Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın —
+  son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır
+  yöneticisinden okuyun.
+
+templates:
+  # --- AI ajanları, MCP ve IDE ---
+  agent-hidden-unicode:
+    name: Ajan talimat/ayar dosyasında görünmez veya çift yönlü Unicode
+    remediation: Karakterleri silin (ör. satırı yeniden yazın) ve gizli metnin birleştirilememesi için bu kontrolü CI'a ekleyin.
+  agent-instructions-remote-exec:
+    name: Ajan talimat dosyası ajana indirilen kodu çalıştırmasını söylüyor
+    remediation: İnsanlar için belgelenmiş, sürümü sabitlenmiş ve doğrulanmış bir kurulum adımıyla değiştirin; ajan talimat dosyalarını kimin değiştirebildiğini gözden geçirin.
+  agent-prompt-injection-phrases:
+    name: Ajan talimatı veya MCP dosyasında prompt injection / araç zehirleme ifadesi
+    remediation: Metni inceleyip kaldırın. Ajan talimat dosyalarını (CLAUDE.md, AGENTS.md, .cursorrules, SKILL.md, MCP ayarları) kod gibi ele alın; değişiklikler için inceleme zorunlu olsun.
+  claude-settings-broad-allow:
+    name: Claude Code sınırsız kabuk veya riskli komutları önceden onaylıyor
+    remediation: Yalnızca tam ve düşük riskli komutları izin listesine alın (ör. `Bash(npm run test:*)`); ağ, yorumlayıcı ve yıkıcı komutlar onay istemeye devam etsin.
+  claude-settings-bypass-permissions:
+    name: Claude Code tüm izin sorularını atlayacak şekilde ayarlanmış
+    remediation: "`default`, `acceptEdits` veya `plan` modunu ve açık bir `allow` listesini kullanın. Bypass modunu yalnızca atılabilir sandbox/konteynerlerde kullanın ve asla commit'lemeyin."
+  claude-settings-enable-all-project-mcp:
+    name: Claude Code proje dosyalarındaki her MCP sunucusuna otomatik güveniyor
+    remediation: Ayarı kaldırın ve proje MCP sunucularını tek tek onaylayın (`enabledMcpjsonServers`).
+  claude-settings-hardcoded-secret:
+    name: Claude Code ayarlarının env bölümüne gömülü API anahtarı veya token
+    remediation: Anahtarı kaldırıp yenileyin; kabuk ortamınızdan, `apiKeyHelper` ile veya bir sır yöneticisinden sağlayın.
+  claude-settings-hook-remote-exec:
+    name: Claude Code hook'u veri indiriyor veya dışarı sızdırıyor
+    remediation: Hook'ları yerel ve denetlenebilir tutun — repoda bulunan, ağa erişmeyen bir betiği çağırın ve hook değişikliklerini CI değişiklikleri gibi inceleyin.
+  claude-plugin-remote-exec:
+    name: Claude Code eklentisinin hook'u veya komutu uzaktan kod indirip çalıştırıyor
+    remediation: Betiği eklentinin içinde tutun (`${CLAUDE_PLUGIN_ROOT}` ile referans verin) ve diğer kodlar gibi inceleyin.
+  claude-plugin-unpinned-source:
+    name: Claude Code marketplace eklentisi commit'e sabitlenmeden uzak bir kaynaktan alınıyor
+    remediation: "Kaynağı sabitleyin: github/url/git kaynaklar için `\"sha\": \"<40 hex commit>\"`, npm için tam bir `version`, ya da eklentiyi göreli yolla marketplace deposuna dahil edin."
+  mcp-docker-dangerous-flags:
+    name: Docker'daki MCP sunucusu ana makine düzeyinde yetkiyle çalışıyor
+    remediation: Bu bayrakları kaldırın; yalnızca ilgili proje dizinini, mümkünse salt okunur bağlayın.
+  mcp-filesystem-broad-access:
+    name: MCP sunucusuna tüm disk veya ev dizini verilmiş
+    remediation: Ajanın çalışması gereken proje dizinlerini tek tek verin.
+  mcp-hardcoded-secret:
+    name: MCP sunucu ayarında düz metin kimlik bilgisi
+    remediation: "Sırrı gömmek yerine referans verin: `${env:GITHUB_TOKEN}` / `${input:token}` (VS Code), `${GITHUB_TOKEN}` (Claude Code `.mcp.json`) veya işletim sistemi anahtarlığı. Açığa çıkan bilgiyi yenileyin."
+  mcp-insecure-transport:
+    name: Uzak MCP sunucusuna şifresiz HTTP ile bağlanılıyor
+    remediation: Her uzak MCP sunucusu için `https://` kullanın. Düz HTTP yalnızca localhost için kabul edilebilir.
+  mcp-oauth-client-secret:
+    name: OAuth istemci sırrı veya token bir MCP sunucu yapılandırmasına yazılmış
+    remediation: "İstemcinin etkileşimli OAuth akışını çalıştırmasına izin verin ve token'ları onun kimlik deposunda tutun ya da bir ortam değişkenine referans verin (`${MCP_CLIENT_SECRET}`). Açığa çıkan sırrı yenileyin."
+  mcp-remote-code-download:
+    name: MCP sunucu komutu uzaktan kod indirip çalıştırıyor
+    remediation: Sunucuyu sürümü sabitlenmiş, doğrulanmış bir paketten kurun ve ikili dosyayı kabuk olmadan doğrudan başlatın.
+  mcp-shell-wrapper:
+    name: MCP sunucusu bir kabuk komut dizesiyle başlatılıyor
+    remediation: Sunucu programını açık bir argüman listesiyle doğrudan başlatın.
+  mcp-server-name-shadowing:
+    name: Aynı MCP sunucu adı tek bir yapılandırmada iki kez tanımlanmış (gölgeleme)
+    remediation: Her sunucu için tek bir tanım tutun ve sunuculara net, birbirinden farklı adlar verin.
+  mcp-unpinned-package:
+    name: MCP sunucusu sürümü sabitlenmemiş paketten başlatılıyor (npx/uvx/bunx)
+    remediation: Tam sürüm sabitleyin (`pkg@1.4.2`, `pkg==1.4.2`), güncellemeleri yükseltmeden önce inceleyin veya sunucuyu global / kendi kontrolünüzdeki bir konteynere kurun.
+  mcp-url-embedded-credential:
+    name: MCP sunucu URL'sine gömülü kimlik bilgisi
+    remediation: Kimlik bilgisini bir ortam değişkenine referans veren bir `Authorization` başlığında gönderin veya istemcinin OAuth akışını kullanın. Açığa çıkan değeri yenileyin.
+  trojan-source-bidi:
+    name: Kaynak kodda çift yönlü kontrol veya etiket karakterleri (Trojan Source)
+    remediation: Karakterleri kaldırın. Gerçek sağdan sola metin, koddaki ham kontrol karakterlerinde değil metin kaynaklarında durmalı.
+  vscode-automatic-tasks-enabled:
+    name: VS Code otomatik görevlere sormadan izin veriyor
+    remediation: "`task.allowAutomaticTasks` ayarını `off` yapın (güvenli varsayılan sormaktır)."
+  vscode-chat-auto-approve:
+    name: VS Code / Copilot ajan araçları otomatik onaylı ("YOLO modu")
+    remediation: Ayarı false yapın ve araçları tek tek onaylayın; bunun yerine dar bir izin listesiyle `chat.tools.terminal.autoApprove` kullanın.
+  vscode-folder-open-task:
+    name: VS Code görevi klasör açılınca otomatik çalışıyor
+    remediation: Paylaşılan repolardan otomatik görevleri kaldırın; Workspace Trust açık ve `task.allowAutomaticTasks` kapalı kalsın.
+
+  # --- Docker Compose ---
+  compose-dangerous-capabilities:
+    name: Compose servisi tehlikeli Linux yetenekleri ekliyor veya kısıtlamayı kapatıyor
+    remediation: "Tüm yetenekleri düşürün (`cap_drop: [ALL]`) ve yalnızca NET_BIND_SERVICE gibi dar kapsamlı olanları geri ekleyin."
+  compose-docker-socket:
+    name: Docker soketi konteynere bağlanmış
+    remediation: Kaçının; zorunluysa yalnızca gereken API çağrılarını salt okunur açan bir filtre proxy (ör. docker-socket-proxy) kullanın.
+  compose-exposed-datastore:
+    name: Veritabanı / önbellek portu tüm arayüzlerde yayımlanmış
+    remediation: Loopback'e bağlayın (`"127.0.0.1:5432:5432"`) veya portu hiç yayımlamayın; servisler Compose ağı üzerinden konuşsun.
+  compose-hardcoded-secret:
+    name: Compose environment bloğuna gömülü kimlik bilgisi
+    remediation: "Git'e girmeyen bir `.env` dosyasından referans verin (`${DB_PASSWORD}`) veya Compose `secrets:` kullanın."
+  compose-host-namespaces:
+    name: Compose servisi ana makinenin ağ/PID/IPC alanını paylaşıyor
+    remediation: Yayımlanmış portlarla bridge ağı kullanın; host PID/IPC alanlarından kaçının.
+  compose-privileged:
+    name: Compose servisi privileged modda çalışıyor
+    remediation: "`privileged` ayarını kaldırın ve servisin ihtiyaç duyduğu `cap_add`/`devices` değerlerini tek tek verin."
+
+  # --- Dockerfile ---
+  chmod-world-writable:
+    name: Herkesin yazabileceği dosya izinleri ayarlanıyor
+    remediation: Yalnızca ihtiyaç duyan kullanıcı/gruba en az izni verin (ör. `chown app:app` + `chmod 750`).
+  dockerfile-add-remote-url:
+    name: ADD uzak bir URL'yi checksum olmadan indiriyor
+    remediation: "`ADD --checksum=sha256:<hash> <url> <hedef>` kullanın veya bir RUN adımında indirip doğrulayın."
+  dockerfile-final-stage-root:
+    name: Son imaj aşaması açıkça root olarak çalışıyor
+    remediation: "Yetkisiz bir kullanıcı oluşturun ve son aşamayı `USER app` (veya `USER 10001` gibi sayısal bir UID) ile bitirin; `USER root` yalnızca derleme adımlarının ihtiyaç duyduğu yerlerde kalsın ve ardından geri dönün."
+  dockerfile-latest-tag:
+    name: Temel imaj değişebilen "latest" etiketini kullanıyor veya hiç etiket belirtmiyor
+    remediation: Temel imajı belirli bir sürüme ve digest'e sabitleyin, ör. `FROM node:22.11-alpine@sha256:...`.
+  dockerfile-no-user:
+    name: Konteyner root olarak çalışıyor (USER talimatı yok)
+    remediation: Yetkisiz bir kullanıcı oluşturun ve paketleri kurduktan sonra `USER app` (veya `USER 10001` gibi sayısal UID) ekleyin.
+  dockerfile-remote-script-pipe:
+    name: Dockerfile indirilen bir betiği doğrudan kabuğa veriyor
+    remediation: Dosyaya indirin, sabit bir SHA-256 ile doğrulayın, sonra çalıştırın — veya imzalı bir paket deposundan kurun.
+  dockerfile-secret-in-env:
+    name: Sır ENV veya ARG ile imajın içine gömülmüş
+    remediation: Derleme zamanında BuildKit secrets (`RUN --mount=type=secret,id=npm_token ...`) kullanın; çalışma zamanı sırlarını orkestratörden verin, asla ENV/ARG varsayılanlarıyla değil.
+  dockerfile-ssh-exposed:
+    name: İmaj SSH sunucusu açıyor veya çalıştırıyor
+    remediation: sshd'yi kaldırın; hata ayıklama için `docker exec` / `kubectl exec` kullanın.
+  dockerfile-sudo:
+    name: Dockerfile içinde sudo kuruluyor veya kullanılıyor
+    remediation: Yetki gerektiren derleme adımlarını `USER` öncesinde çalıştırın ve çalışma imajlarına sudo kurmayın.
+
+  # --- GitHub Actions ---
+  gha-cache-in-release:
+    name: Sürüm/yayın iş akışı paylaşılan bir Actions önbelleğini geri yüklüyor
+    remediation: "Paket, imaj veya sürüm yayımlayan iş akışlarında önbellek geri yüklemeyin (`actions/cache`, `cache:` içeren `setup-*`); sürümleri temiz durumdan derleyin."
+  gha-checkout-persist-credentials:
+    name: actions/checkout token'ı .git/config içinde bırakıyor
+    remediation: "Sonraki bir adım git ile push yapmıyorsa `with: { persist-credentials: false }` ekleyin."
+  gha-container-hardcoded-credentials:
+    name: Job konteyneri/servisinde gömülü registry parolası
+    remediation: "`password: ${{ secrets.REGISTRY_PASSWORD }}` kullanın ve açığa çıkan bilgiyi yenileyin."
+  gha-docker-action-unpinned:
+    name: Docker tabanlı adım digest yerine imaj etiketi kullanıyor
+    remediation: "İmajlara digest ile referans verin: `docker://alpine@sha256:<digest>`."
+  gha-github-script-injection:
+    name: Güvenilmeyen GitHub verisi actions/github-script içine ekleniyor
+    remediation: "Güvenilmeyen değerleri betik içinde `context.payload`'dan okuyun ya da `env:` ve `process.env` ile geçin; asla `script:` içinde `${{ }}` ile değil."
+  gha-known-compromised-action:
+    name: Bilinen bir saldırıya uğramış action commit'e sabitlenmeden kullanılıyor
+    remediation: İncelenmiş bir commit SHA'sına sabitleyin, etiketin zararlı olduğu dönemde açığa çıkan sırları yenileyin ve action'ı birinci taraf bir alternatifle değiştirmeyi düşünün.
+  gha-missing-permissions:
+    name: İş akışı GITHUB_TOKEN izinlerini kısıtlamıyor
+    remediation: "İş akışının en üstüne `permissions: contents: read` (veya `{}`) ekleyin ve ek izinleri job bazında verin."
+  gha-pull-request-target-review:
+    name: İş akışı yetkili pull_request_target tetikleyicisini kullanıyor
+    remediation: "`pull_request` tercih edin. `pull_request_target` gerekiyorsa job'u etiketleme/yorumla sınırlayın; PR kodunu asla checkout etmeyin veya çalıştırmayın."
+  gha-pwn-request-checkout:
+    name: pull_request_target iş akışı güvenilmeyen PR kodunu checkout ediyor
+    remediation: "Güvenilmeyen kod için `pull_request` tetikleyicisini kullanın. Yetkili bir devam adımı gerekiyorsa yetkisiz bir `pull_request` job'u ile çıktıları yalnızca veri olarak kullanan bir `workflow_run` job'una bölün. `pull_request_target` altında asla `github.event.pull_request.head.*` checkout etmeyin."
+  gha-remote-script-pipe:
+    name: CI adımı indirilen bir betiği doğrudan kabuğa veriyor
+    remediation: Dosyaya indirin, sabit bir checksum veya imzayı doğrulayın, sonra çalıştırın — ya da sürümü sabit bir paket/action kullanın.
+  gha-script-injection:
+    name: Güvenilmeyen GitHub verisi kabuk betiğine ekleniyor
+    remediation: "Değeri ortam değişkeniyle geçin ve betikte tırnak içinde kullanın: `env: TITLE: ${{ github.event.issue.title }}` ardından `echo \"$TITLE\"`."
+  gha-secret-echo:
+    name: Sır, run adımında yazdırılıyor veya herkesin okuyabileceği bir yere yazılıyor
+    remediation: Sırları asla yazdırmayın. Araçlara `env:` ile verin; çıktılara ve adım özetlerine koymayın.
+  gha-secrets-inherit:
+    name: "Yeniden kullanılabilir iş akışı çağrısı secrets: inherit ile tüm sırları geçiriyor"
+    remediation: "Yalnızca çağrılan iş akışının ihtiyaç duyduğu sırları geçin: `secrets: { NPM_TOKEN: ${{ secrets.NPM_TOKEN }} }`."
+  gha-self-hosted-runner-public-trigger:
+    name: Pull request'lerin tetikleyebildiği iş akışında self-hosted runner
+    remediation: Pull request ile tetiklenen her şey için GitHub'ın barındırdığı veya geçici, izole runner'lar kullanın; fork iş akışları için onay zorunlu olsun.
+  gha-unpinned-action:
+    name: Üçüncü taraf action değişebilir bir etiket veya dal ile kullanılıyor
+    remediation: "Üçüncü taraf action'ları 40 karakterlik tam commit SHA'sına sabitleyin, etiketi yorum olarak tutun (`uses: owner/action@<sha> # v4.1.0`). Dependabot/Renovate sabitlemeleri güncelleyebilir."
+  gha-unsecure-commands:
+    name: Eski, güvensiz iş akışı komutları yeniden açılmış
+    remediation: Değişkeni kaldırın; bunun yerine `$GITHUB_ENV` / `$GITHUB_PATH` dosyalarına yazın.
+  gha-workflow-run-checkout:
+    name: workflow_run iş akışı tetikleyen çalıştırmanın kodunu checkout ediyor
+    remediation: Tetikleyen çalıştırmadan gelen her şeyi veri olarak ele alın. Kodunu checkout etmeyin, çalıştırmayın; çıktıları indirip kullanmadan önce doğrulayın.
+  gha-write-all-permissions:
+    name: İş akışı token'a write-all yetkisi veriyor
+    remediation: "En üstte `permissions: {}` veya `contents: read` ayarlayın ve her job'a yalnızca gereken izinleri verin."
+
+  # --- GitLab CI ---
+  gitlab-ci-hardcoded-secret-variable:
+    name: GitLab CI değişkenlerine gömülü kimlik bilgisi
+    remediation: Maskelenmiş ve korumalı bir CI/CD değişkenine (Settings > CI/CD > Variables) veya harici bir sır yöneticisine taşıyın; sızan değeri yenileyin.
+  gitlab-ci-image-latest:
+    name: GitLab CI job imajı değişebilir "latest" etiketini kullanıyor
+    remediation: İmajları bir sürüme ve ideal olarak digest'e sabitleyin (`image@sha256:...`).
+  gitlab-ci-remote-script-pipe:
+    name: GitLab CI job'u indirilen betiği doğrudan kabuğa veriyor
+    remediation: İndirin, sabit bir checksum/imzayı doğrulayın, sonra çalıştırın — ya da sürümü sabit bir imaj/paket kullanın.
+
+  # --- Kubernetes ---
+  k8s-anonymous-binding:
+    name: RBAC bağlaması anonim / tüm kullanıcılara yetki veriyor
+    remediation: Rolleri yalnızca belirli kullanıcı, grup veya servis hesaplarına bağlayın.
+  k8s-dangerous-capabilities:
+    name: Konteyner tehlikeli Linux yetenekleri ekliyor
+    remediation: "`capabilities: {drop: [ALL]}` kullanın ve yalnızca kesinlikle gerekeni geri ekleyin (ör. NET_BIND_SERVICE)."
+  k8s-host-namespaces:
+    name: Pod ana makinenin ağ, PID veya IPC alanını paylaşıyor
+    remediation: Bu bayrakları kaldırın; ağ için Service/NodePort kullanın, kaçınılmazsa yalnızca özel DaemonSet'lerde kullanın.
+  k8s-hostpath-mount:
+    name: Pod hassas bir hostPath birimi bağlıyor
+    remediation: Bunun yerine kalıcı birim, ConfigMap veya Secret kullanın; hostPath şartsa dar bir yolu salt okunur bağlayın.
+  k8s-image-latest:
+    name: Konteyner imajı "latest" kullanıyor veya etiketi yok
+    remediation: İmajları değişmez bir sürüme ve tercihen digest'e sabitleyin (`image@sha256:...`).
+  k8s-privilege-escalation:
+    name: Konteyner açıkça yetki yükseltmeye izin veriyor
+    remediation: "Her konteynerde `allowPrivilegeEscalation: false` ayarlayın."
+  k8s-privileged-container:
+    name: Kubernetes konteyneri privileged çalışıyor
+    remediation: "`privileged: true` ayarını kaldırın; yalnızca gereken yetenekleri ekleyin ve namespace üzerinde Pod Security Admission (`restricted`) uygulayın."
+  k8s-rbac-wildcard:
+    name: RBAC rolü tüm kaynaklarda tüm işlemlere izin veriyor (* / *)
+    remediation: Gereken kaynak ve işlemleri tek tek listeleyin; asla `*` üzerinde `*` vermeyin.
+  k8s-run-as-root:
+    name: Konteyner açıkça UID 0 ile çalışıyor veya root'a izin veriyor
+    remediation: "Pod veya konteyner securityContext içinde `runAsNonRoot: true` ve sıfırdan farklı bir `runAsUser` ayarlayın."
+  k8s-sa-token-automount-enabled:
+    name: ServiceAccount API token'ının otomatik bağlanması açıkça etkin (gözden geçirin)
+    remediation: "`automountServiceAccountToken: false` ayarlayın ve yalnızca API erişimi gereken iş yüklerinde açın."
+  k8s-secret-in-env:
+    name: Kimlik bilgisi konteynerde düz ortam değişkeni olarak verilmiş
+    remediation: Bir Secret'ta (veya harici sır operatöründe) saklayın ve `valueFrom.secretKeyRef` ile referans verin.
+
+  # --- Sırlar ---
+  secret-anthropic-api-key:
+    name: Anthropic API anahtarı
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. Claude Console'dan da iptal edin."
+  secret-aws-access-key-id:
+    name: AWS erişim anahtarı kimliği
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. Uzun ömürlü erişim anahtarları yerine IAM rollerini veya SSO'yu tercih edin."
+  secret-aws-secret-access-key:
+    name: AWS gizli erişim anahtarı
+    remediation: *rotate
+  secret-azure-storage-connection-string:
+    name: Bağlantı dizesinde Azure Storage hesap anahtarı
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. Entra ID (managed identity) veya kısa ömürlü SAS token'larını tercih edin."
+  secret-discord-webhook:
+    name: Discord webhook URL'si
+    remediation: Discord'da webhook'u silip yeniden oluşturun, yeni URL'yi sır olarak saklayın.
+  secret-docker-hub-token:
+    name: Docker Hub kişisel erişim token'ı
+    remediation: *rotate
+  secret-env-file-credentials:
+    name: Commit'lenmiş .env dosyası kimlik bilgisi içeriyor
+    remediation: Dosyayı Git'ten çıkarın (`git rm --cached .env`), `.gitignore`'a ekleyin, değerleri yenileyin ve yerine boş yer tutuculu bir `.env.example` commit'leyin.
+  secret-generic-high-entropy:
+    name: Kimlik bilgisi adlı değişkene yüksek entropili değer atanmış
+    remediation: "Gerçek bir kimlik bilgisiyse yenileyip ortamdan veya sır yöneticisinden okuyun. Test verisiyse satıra `# zirh-ignore: secret-generic-high-entropy` ekleyin veya baseline'a kaydedin."
+  secret-github-token:
+    name: GitHub token'ı
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. Süresi dolan ayrıntılı (fine-grained) token'ları veya GitHub App kurulum token'larını tercih edin."
+  secret-gitlab-token:
+    name: GitLab erişim token'ı
+    remediation: *rotate
+  secret-google-api-key:
+    name: Google API anahtarı
+    remediation: Google Cloud Console'da anahtarı belirli API'ler ve HTTP referans/uygulamalarla sınırlayın; kısıtsızsa veya sunucu tarafındaysa yenileyin.
+  secret-hashicorp-vault-token:
+    name: HashiCorp Vault token'ı
+    remediation: İptal edin (`vault token revoke`) ve kısa ömürlü kimlik doğrulama yöntemleri kullanın (AppRole, OIDC, Kubernetes auth).
+  secret-huggingface-token:
+    name: Hugging Face erişim token'ı
+    remediation: *rotate
+  secret-npm-token:
+    name: npm erişim token'ı
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. CI'dan npm trusted publishing (OIDC) kullanmayı tercih edin."
+  secret-npmrc-auth-token:
+    name: .npmrc içinde commit'lenmiş registry token'ı
+    remediation: "Token'ı iptal edip yenileyin; yerine `//registry.npmjs.org/:_authToken=${NPM_TOKEN}` kullanın."
+  secret-openai-api-key:
+    name: OpenAI API anahtarı
+    remediation: *rotate
+  secret-private-key:
+    name: Özel anahtar içeriği
+    remediation: Anahtarı kaldırın, iptal edip değiştirin (sertifikaları yeniden üretin, SSH authorized_keys'i güncelleyin) ve anahtarları bir kasada veya agent'ta tutun.
+  secret-pypi-token:
+    name: PyPI API token'ı
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. PyPI trusted publishing (OIDC) kullanmayı tercih edin."
+  secret-pypirc-password:
+    name: .pypirc içinde commit'lenmiş parola veya token
+    remediation: Değeri iptal edip yenileyin; keyring, ortamdan `TWINE_PASSWORD` veya trusted publishing kullanın.
+  secret-sendgrid-api-key:
+    name: SendGrid API anahtarı
+    remediation: *rotate
+  secret-slack-token:
+    name: Slack token'ı
+    remediation: *rotate
+  secret-slack-webhook:
+    name: Slack gelen webhook URL'si
+    remediation: Webhook'u Slack'te yeniden oluşturun ve URL'yi sır olarak saklayın.
+  secret-stripe-live-key:
+    name: Stripe canlı gizli / kısıtlı anahtar
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. Anahtarı Stripe panelinden yenileyin."
+  secret-telegram-bot-token:
+    name: Telegram bot token'ı
+    remediation: "@BotFather ile iptal edin (/revoke) ve yeni token'ı ortamdan okuyun."
+  secret-url-embedded-credentials:
+    name: Bağlantı URL'sine gömülü parola
+    remediation: "Kimlik bilgisini hemen iptal edip yenileyin (commit'lendiği anda ele geçmiş sayın — son commit'ten silmek geçmişten silmez), ardından ortam değişkeninden veya bir sır yöneticisinden okuyun. URL'yi çalışma zamanında ayrı ortam değişkenlerinden oluşturun veya platformunuzun sır referanslarını kullanın."
+
+  # --- Tedarik zinciri ---
+  dependabot-insecure-external-code:
+    name: Dependabot güncelleme sırasında harici kod çalıştırabiliyor
+    remediation: "Seçeneği kaldırın (varsayılan: deny); yalnızca güncelleme onsuz gerçekten çalışmıyorsa tutun."
+  npm-install-script-network:
+    name: npm yaşam döngüsü betiği kurulumda kod indiriyor veya çalıştırıyor
+    remediation: "Kurulum hook'larından ağ erişimini ve satır içi `node -e` kullanımını kaldırın. Kullanıcılar `npm config set ignore-scripts true` ile korunabilir."
+  npm-remote-dependency:
+    name: Bağımlılık registry yerine URL veya Git referansından kuruluyor
+    remediation: Bir registry'den sürüm aralığıyla kullanın veya Git bağımlılıklarını 40 karakterlik tam commit SHA'sına sabitleyin.
+  npm-wildcard-version:
+    name: Bağımlılık her sürümü kabul ediyor ("*", "latest", "x")
+    remediation: İncelenmiş bir ana sürüme bağlı semver aralığı kullanın (ör. `^4.2.1`) ve lock dosyasını commit'leyin.
+  pip-extra-index-url:
+    name: pip --extra-index-url kullanıyor (bağımlılık karışıklığı riski)
+    remediation: "PyPI'ı vekil eden tek bir `--index-url` (Artifactory, Nexus, devpi) ya da uv'nin `index-strategy = \"first-index\"` ayarını kullanın; hash'leri zorunlu tutun (`--require-hashes`)."
+  pip-insecure-index:
+    name: pip indeksi düz HTTP üzerinden veya TLS doğrulaması kapalı
+    remediation: İndeksi geçerli sertifikalı HTTPS üzerinden sunun ve `--trusted-host` kaldırın.
+  pip-vcs-unpinned:
+    name: Python bağımlılığı commit'e sabitlenmeden Git'ten kuruluyor
+    remediation: "Tam commit hash'ine sabitleyin, ör. `pkg @ git+https://github.com/org/pkg@<40-karakter-sha>`."
+
+  # --- Terraform ---
+  tf-db-publicly-accessible:
+    name: Yönetilen veritabanı internete açık
+    remediation: Veritabanlarını özel alt ağlarda tutun (`publicly_accessible = false`); uygulama katmanı, bastion veya VPN üzerinden erişin.
+  tf-encryption-disabled:
+    name: Depolama şifrelemesi açıkça kapatılmış
+    remediation: Şifreleme bayrağını true yapın (tercihen müşteri yönetimli KMS anahtarıyla).
+  tf-hardcoded-provider-credentials:
+    name: Terraform'a gömülü bulut kimlik bilgileri
+    remediation: Kaldırıp yenileyin; ortam değişkenleri, instance/workload kimliği veya bir sır yöneticisi veri kaynağı kullanın.
+  tf-iam-wildcard:
+    name: IAM politikası her işleme izin veriyor ("*")
+    remediation: Yalnızca gereken işlem ve kaynakları verin; bunları bulmak için IAM Access Analyzer politika üretimini kullanın.
+  tf-open-admin-port:
+    name: Güvenlik grubu SSH, RDP veya veritabanı portlarını internete açıyor
+    remediation: Kaynakları bilinen CIDR'lara veya VPN/bastion'a sınırlayın ya da açık SSH/RDP yerine SSM Session Manager / IAP kullanın.
+  tf-public-access-block-disabled:
+    name: S3 Block Public Access ayarı kapatılmış
+    remediation: Kova bilinçli olarak herkese açık değilse dört bayrağı da true yapın (açıksa nedenini belgeleyin).
+  tf-s3-public-acl:
+    name: S3 kova ACL'si herkese erişim veriyor
+    remediation: "`private` ACL (veya BucketOwnerEnforced ile ACL kapalı) ve dört bayrağı da true olan bir `aws_s3_bucket_public_access_block` kullanın."
+
+  # --- Ansible ---
+  ansible-insecure-http-download:
+    name: Ansible düz http:// üzerinden indirme yapıyor
+    remediation: https:// kullanın ve indirilen dosyalar için `checksum:` ekleyin.
+  ansible-plaintext-password:
+    name: Ansible playbook'unda düz metin parola
+    remediation: "Değeri ansible-vault ile (`!vault`) şifreleyin veya bir sır sorgusundan (secrets lookup) alın; sızan parolayı yenileyin."
+  ansible-shell-remote-script-pipe:
+    name: Ansible shell görevi indirilen betiği bir kabuğa aktarıyor
+    remediation: "`checksum:` ile `get_url` kullanın, ardından doğrulanmış dosyayı çalıştırın; ya da imzalı bir paket deposundan kurun."
+  ansible-validate-certs-disabled:
+    name: Ansible görevi TLS sertifika doğrulamasını kapatıyor
+    remediation: "`validate_certs: no` satırını kaldırın (varsayılan yes); özel CA'yı sistem güven deposuna ekleyin."
+  ansible-world-writable-mode:
+    name: Ansible dosya izni herkese yazılabilir
+    remediation: İşe yarayan en dar izni kullanın (dosyalar için 0644, dizinler için 0755, sırlar için 0600) ve sahibi/grubu açıkça belirtin.
+
+  # --- Azure Pipelines ---
+  azure-pipelines-hardcoded-secret:
+    name: Azure Pipelines değişkenlerinde sabit kodlanmış kimlik bilgisi
+    remediation: CI sisteminin gizli değişkeni veya sır deposu girdisi olarak saklayın, adıyla referans verin ve sızan değeri yenileyin.
+  azure-pipelines-pr-data-script-injection:
+    name: Saldırgan kontrollü PR/dal verisi Azure Pipelines betiğine genişletiliyor
+    remediation: 'Değeri bir ortam değişkeni üzerinden geçirin (`env: BRANCH: $(Build.SourceBranchName)`) ve betikte tırnak içinde kullanın ("$BRANCH") ya da önce izin listesine göre doğrulayın.'
+  azure-pipelines-privileged-docker:
+    name: Azure Pipelines ayrıcalıklı veya ana makine bağlayan bir konteyner çalıştırıyor
+    remediation: Bayrağı kaldırın; Docker-in-Docker kaçınılmazsa kök yetkisiz derlemeler (kaniko, buildah) veya özel, geçici bir ajan kullanın.
+  azure-pipelines-remote-script-pipe:
+    name: Azure Pipelines adımı indirilen betiği bir kabuğa aktarıyor
+    remediation: Dosyaya indirin, sabitlenmiş bir checksum veya imzayı doğrulayın, sonra çalıştırın; ya da sabitlenmiş bir görev veya paket kullanın.
+  azure-pipelines-unpinned-container-image:
+    name: Azure Pipelines konteyner imajı etiketsiz veya "latest" kullanıyor
+    remediation: "İmajı bir sürüm etiketine ve tercihen bir digest'e (`image@sha256:...`) sabitleyin."
+  azure-pipelines-unpinned-repository-ref:
+    name: Azure Pipelines şablon deposu bir dalı izliyor
+    remediation: "Depo `ref` değerini bir sürüm etiketine (`refs/tags/v1.4.0`) veya commit SHA'sına sabitleyin."
+
+  # --- Bitbucket Pipelines ---
+  bitbucket-branch-name-injection:
+    name: Saldırgan kontrollü dal veya etiket adı Bitbucket betiğinde kabuk olarak yeniden ayrıştırılıyor
+    remediation: 'Bu değerleri asla yeniden değerlendirmeyin; yalnızca tırnaklı argüman olarak ("$BITBUCKET_BRANCH") kullanın ve izin listesine göre doğrulayın.'
+  bitbucket-hardcoded-secret:
+    name: Bitbucket Pipelines değişkenlerinde sabit kodlanmış kimlik bilgisi
+    remediation: Güvenli depo veya dağıtım değişkeni olarak saklayın, adıyla referans verin ve sızan değeri yenileyin.
+  bitbucket-privileged-docker:
+    name: Bitbucket adımı ayrıcalıklı veya ana makine bağlayan bir konteyner çalıştırıyor
+    remediation: "Bayrağı kaldırın; yerleşik `docker` servisini veya kök yetkisiz derlemeleri kullanın."
+  bitbucket-remote-script-pipe:
+    name: Bitbucket Pipelines adımı indirilen betiği bir kabuğa aktarıyor
+    remediation: Dosyaya indirin, sabitlenmiş bir checksum veya imzayı doğrulayın, sonra çalıştırın; ya da sabitlenmiş bir pipe veya imaj kullanın.
+  bitbucket-unpinned-image-or-pipe:
+    name: Bitbucket imajı veya pipe'ı etiketsiz ya da "latest" kullanıyor
+    remediation: İmaj ve pipe'ları tam bir sürüme sabitleyin (imajlar için ayrıca digest).
+
+  # --- CloudFormation ---
+  cfn-iam-action-wildcard:
+    name: CloudFormation IAM politikası Action "*" izni veriyor
+    remediation: "Gerekli belirli eylemleri listeleyin (en az yetki) ve `Resource` değerini tam ARN'lerle sınırlayın."
+  cfn-rds-publicly-accessible:
+    name: CloudFormation RDS örneği herkese açık
+    remediation: "`PubliclyAccessible: false` yapın ve veritabanına özel alt ağlar, VPN veya bastion üzerinden erişin."
+  cfn-s3-public-access-block-disabled:
+    name: CloudFormation S3 Public Access Block bayrağı false
+    remediation: PublicAccessBlockConfiguration içindeki dört bayrağın tamamını true yapın.
+  cfn-s3-public-acl:
+    name: CloudFormation S3 kova ACL'si herkese erişim veriyor
+    remediation: "`Private` (veya BucketOwnerEnforced ile ACL yok) ve dört bayrağı da true olan bir PublicAccessBlockConfiguration kullanın."
+  cfn-sg-ingress-resource-open:
+    name: CloudFormation bağımsız ingress kuralı yönetici veya veri portunu internete açıyor
+    remediation: "`CidrIp` değerini bir köprü ağı veya VPN aralığıyla sınırlayın ya da kaynak güvenlik grubu kullanın; herkese açık SSH/RDP yerine SSM Session Manager kullanın."
+  cfn-sg-open-admin-port:
+    name: CloudFormation güvenlik grubu yönetici veya veri portunu internete açıyor
+    remediation: "`CidrIp` değerini bir köprü ağı veya VPN aralığıyla sınırlayın ya da güvenlik grubu kaynağı kullanın; herkese açık SSH/RDP yerine SSM Session Manager kullanın."
+  cfn-storage-unencrypted:
+    name: CloudFormation RDS veya EBS depolama alanı şifrelenmemiş
+    remediation: "`StorageEncrypted: true` (RDS) veya `Encrypted: true` (EBS) ayarlayın; gerektiğinde müşteri yönetimli bir `KmsKeyId` belirtin."
+
+  # --- CircleCI ---
+  circleci-hardcoded-secret:
+    name: CircleCI ortamında sabit kodlanmış kimlik bilgisi
+    remediation: CircleCI context'inde veya proje ortam değişkeninde saklayın, adıyla referans verin ve sızan değeri yenileyin.
+  circleci-pipeline-value-injection:
+    name: Saldırgan kontrollü pipeline değeri bir CircleCI betiğine gömülüyor
+    remediation: '`<< >>` genişletmesi yerine yerleşik ortam değişkenini ("$CIRCLE_BRANCH", tırnaklı) okuyun ve kullanmadan önce doğrulayın.'
+  circleci-privileged-docker:
+    name: CircleCI adımı ayrıcalıklı veya ana makine bağlayan bir konteyner çalıştırıyor
+    remediation: "Bayrağı kaldırın; ayrıcalıklı konteyner yerine `setup_remote_docker` veya kök yetkisiz derlemeler kullanın."
+  circleci-remote-script-pipe:
+    name: CircleCI adımı indirilen betiği bir kabuğa aktarıyor
+    remediation: Dosyaya indirin, sabitlenmiş bir checksum veya imzayı doğrulayın, sonra çalıştırın; ya da sabitlenmiş bir orb veya paket kullanın.
+  circleci-unpinned-docker-image:
+    name: CircleCI Docker imajı etiketsiz veya "latest" kullanıyor
+    remediation: İmajı bir sürüm etiketine, tercihen digest'e sabitleyin.
+  circleci-unpinned-orb:
+    name: CircleCI orb'u bir sürüme sabitlenmemiş
+    remediation: "Orb'u tam bir semver'e sabitleyin (`org/orb@5.1.0`) ve güncellemeleri inceleyin."
+
+  # --- Helm değerleri ---
+  helm-values-dangerous-capabilities:
+    name: Helm değerleri tehlikeli Linux yeteneklerini ekliyor
+    remediation: "`ALL` yeteneklerini bırakın; yalnızca iş yükünün ihtiyaç duyduğu dar yetenekleri geri ekleyin (ör. NET_BIND_SERVICE)."
+  helm-values-host-namespaces:
+    name: Helm değerleri ana makinenin ağ, PID veya IPC ad alanını paylaşıyor
+    remediation: Bu değerleri false bırakın; ağ için Service veya NodePort kullanın, DaemonSet'leri yalnızca kaçınılmaz olduğunda kullanın.
+  helm-values-image-latest:
+    name: Helm değerleri imajı "latest" olarak sabitliyor
+    remediation: "Değişmez bir sürüm etiketine, tercihen digest'e (`image.digest`) sabitleyin."
+  helm-values-privilege-escalation:
+    name: Helm değerleri ayrıcalık yükseltmeye izin veriyor
+    remediation: "Chart'ın sunduğu her securityContext içinde `allowPrivilegeEscalation: false` ayarlayın."
+  helm-values-privileged:
+    name: Helm değerleri ayrıcalıklı konteyneri etkinleştiriyor
+    remediation: "`privileged: false` (varsayılan) yapın ve yalnızca iş yükünün gerektirdiği belirli yetenekleri ekleyin."
+  helm-values-run-as-root:
+    name: Helm değerleri konteyneri root olarak çalıştırıyor
+    remediation: "Root olmayan bir `runAsUser` kullanın, `runAsNonRoot: true` ayarlayın ve imajdaki yalnızca root gerektiren başlangıç adımlarını kaldırın."
+
+  # --- Jenkins ---
+  jenkins-docker-image-unpinned:
+    name: Jenkins ajan Docker imajı etiketsiz veya "latest" kullanıyor
+    remediation: İmajı bir sürüm etiketine, tercihen digest'e sabitleyin.
+  jenkins-hardcoded-secret:
+    name: Jenkinsfile içinde sabit kodlanmış kimlik bilgisi
+    remediation: "Jenkins kimlik deposuna bağlı `credentials('id')` veya `withCredentials` kullanın ve sızan değeri yenileyin."
+  jenkins-library-unpinned:
+    name: Jenkins paylaşımlı kütüphanesi bir etiket veya commit'e sabitlenmemiş
+    remediation: "Kütüphaneyi bir sürüm etiketine veya commit SHA'sına sabitleyin (`@Library('lib@v1.4.0') _`)."
+  jenkins-pr-data-script-injection:
+    name: Saldırgan kontrollü PR/dal verisi Jenkins sh adımına gömülüyor
+    remediation: "Tek tırnak kullanın ve değişkeni kabuğun okumasına izin verin (`sh 'echo \"$CHANGE_TITLE\"'`) ya da önce değeri doğrulayın."
+  jenkins-privileged-docker:
+    name: Jenkins ayrıcalıklı veya ana makine bağlayan bir konteyner çalıştırıyor
+    remediation: Bayrağı kaldırın; kök yetkisiz derlemeler (kaniko, buildah) veya özel geçici bir ajan kullanın.
+  jenkins-remote-script-pipe:
+    name: Jenkins pipeline'ı indirilen betiği bir kabuğa aktarıyor
+    remediation: Dosyaya indirin, sabitlenmiş bir checksum veya imzayı doğrulayın, sonra çalıştırın; ya da sabitlenmiş bir araç kurucu kullanın.
+
+  # --- Kustomize ---
+  kustomize-helm-chart-unpinned:
+    name: Kustomize helmCharts girdisinin sabitlenmiş sürümü yok
+    remediation: "`version:` alanını tam bir chart sürümüne ayarlayın."
+  kustomize-image-latest:
+    name: Kustomize imaj geçersiz kılması "latest" etiketini kullanıyor
+    remediation: "`newTag` değerini değişmez bir sürüme ayarlayın veya `digest:` kullanın."
+  kustomize-remote-base-unpinned:
+    name: Kustomize uzak tabanı bir etiket veya commit'e sabitlenmemiş
+    remediation: "URL'yi bir sürüm etiketine veya commit SHA'sına sabitleyin (`...//base?ref=v1.4.0`)."
+  kustomize-remote-http:
+    name: Kustomize uzak kaynağı düz http:// üzerinden alınıyor
+    remediation: https:// kullanın veya bir etiket ya da commit'e sabitlenmiş SSH git URL'si kullanın.
+  kustomize-secret-generator-literal:
+    name: Kustomize secretGenerator sabit bir kimlik bilgisi içeriyor
+    remediation: Sırları harici bir depodan üretin (External Secrets, Sealed Secrets, SOPS), depoda yalnızca referansları tutun ve sızan değeri yenileyin.

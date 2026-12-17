@@ -1,0 +1,33 @@
+id: tf-s3-public-acl
+info:
+  name: S3 bucket ACL grants public access
+  severity: high
+  cwe: CWE-284
+  description: >
+    `acl = "public-read"` / `"public-read-write"` / `"authenticated-read"` exposes
+    the bucket to the internet or to every AWS account. Public buckets are a leading
+    cause of data breaches.
+  remediation: Use `private` ACLs (or ACLs disabled with BucketOwnerEnforced) and an `aws_s3_bucket_public_access_block` with all four flags true.
+  references:
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+  tags: [terraform, aws, iac, exposure]
+target:
+  types: [terraform]
+matchers:
+  - type: regex
+    regex: '(?m)^[ \t]*acl\s*=\s*"(public-read|public-read-write|authenticated-read)"'
+tests:
+  - file: main.tf
+    expect: match
+    content: |
+      resource "aws_s3_bucket_acl" "site" {
+        bucket = aws_s3_bucket.site.id
+        acl    = "public-read"
+      }
+  - file: main.tf
+    expect: no-match
+    content: |
+      resource "aws_s3_bucket_acl" "site" {
+        bucket = aws_s3_bucket.site.id
+        acl    = "private"
+      }

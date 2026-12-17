@@ -1,0 +1,40 @@
+id: gha-pull-request-target-review
+info:
+  name: Workflow uses the privileged pull_request_target trigger
+  severity: info
+  cwe: CWE-829
+  description: >
+    `pull_request_target` runs with secrets and a write token for pull requests from
+    forks. It is safe only if the workflow never builds, installs or executes PR content.
+    This is an inventory finding to help you review every such workflow.
+  remediation: >
+    Prefer `pull_request`. If you need `pull_request_target`, keep the job limited to
+    labeling/commenting and never check out or run the PR's code.
+  references:
+    - https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+  tags: [github-actions, ci, inventory]
+target:
+  types: [github-workflow]
+matchers:
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: ['on', 'on.*']
+        value-regex: '^pull_request_target$'
+      - type: structure
+        query: 'on.pull_request_target'
+tests:
+  - file: .github/workflows/label.yml
+    expect: match
+    content: |
+      on:
+        pull_request_target:
+      jobs:
+        l: {runs-on: ubuntu-latest, steps: [{run: echo hi}]}
+  - file: .github/workflows/label.yml
+    expect: no-match
+    content: |
+      on: [pull_request]
+      jobs:
+        l: {runs-on: ubuntu-latest, steps: [{run: echo hi}]}

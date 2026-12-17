@@ -1,0 +1,26 @@
+id: trojan-source-bidi
+info:
+  name: Bidirectional control or tag characters in source code (Trojan Source)
+  severity: high
+  cwe: CWE-1007
+  description: >
+    Bidi override/isolate characters reorder how code is displayed, so reviewers see
+    different logic than the compiler executes (CVE-2021-42574, "Trojan Source").
+    Tag characters can hide text from humans entirely.
+  remediation: Remove the characters. Legitimate right-to-left text belongs in string resources, not raw control characters in code.
+  references:
+    - https://trojansource.codes/
+    - https://nvd.nist.gov/vuln/detail/CVE-2021-42574
+  tags: [source, unicode, trojan-source, supply-chain]
+target:
+  types: [source]
+matchers:
+  - type: unicode
+    categories: [bidi, tag]
+tests:
+  - file: auth.py
+    expect: match
+    content: "access = 'user'\nif access != 'none\u202e \u2066# check if admin\u2069 \u2066':\n    grant()\n"
+  - file: auth.py
+    expect: no-match
+    content: "access = 'user'\nif access != 'none':\n    grant()\n"

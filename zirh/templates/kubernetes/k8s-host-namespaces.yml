@@ -1,0 +1,48 @@
+id: k8s-host-namespaces
+info:
+  name: Pod shares host network, PID or IPC namespace
+  severity: high
+  cwe: CWE-668
+  description: >
+    `hostNetwork`, `hostPID` or `hostIPC` break pod isolation: the pod can sniff node
+    traffic, see and signal every process on the node, or read shared memory.
+  remediation: Remove these flags; use Services/NodePorts for networking and dedicated DaemonSets only where unavoidable.
+  references:
+    - https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline
+  tags: [kubernetes, isolation, pss-baseline]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: ['**.hostNetwork', '**.hostPID', '**.hostIPC']
+    equals: [true]
+tests:
+  - file: psp.yaml
+    expect: no-match
+    content: |
+      apiVersion: policy/v1beta1
+      kind: PodSecurityPolicy
+      metadata: {name: allow-host}
+      spec:
+        hostPID: true
+  - file: pod.yaml
+    expect: match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: dbg}
+      spec:
+        hostPID: true
+        containers: [{name: c, image: busybox:1.36}]
+  - file: pod.yaml
+    expect: no-match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: dbg}
+      spec:
+        containers: [{name: c, image: busybox:1.36}]

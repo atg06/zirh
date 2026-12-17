@@ -1,0 +1,54 @@
+id: k8s-privileged-container
+info:
+  name: Kubernetes container runs privileged
+  severity: high
+  cwe: CWE-250
+  description: >
+    `securityContext.privileged: true` gives the container all host capabilities and
+    device access; escaping to the node is trivial. Rejected by the Pod Security
+    Standards "baseline" profile.
+  remediation: >
+    Remove `privileged: true`; add only the specific capabilities required and enforce
+    Pod Security Admission (`restricted`) on the namespace.
+  references:
+    - https://kubernetes.io/docs/concepts/security/pod-security-standards/
+  tags: [kubernetes, containers, escape, pss-baseline]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: '**.securityContext.privileged'
+    equals: [true]
+tests:
+  - file: k8s/deploy.yaml
+    expect: match
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: agent}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: agent
+                image: example/agent:1.0
+                securityContext:
+                  privileged: true
+  - file: k8s/deploy.yaml
+    expect: no-match
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: agent}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: agent
+                image: example/agent:1.0
+                securityContext:
+                  privileged: false

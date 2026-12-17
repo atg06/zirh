@@ -1,0 +1,32 @@
+id: chmod-world-writable
+info:
+  name: World-writable permissions set in the image
+  severity: medium
+  cwe: CWE-732
+  description: >
+    `chmod 777` (or `a+rwx`/`o+w`) makes files writable by every user in the
+    container, letting a compromised low-privilege process tamper with code or config.
+  remediation: Grant the minimum permissions to the specific user/group that needs them (e.g. `chown app:app` + `chmod 750`).
+  references:
+    - https://cwe.mitre.org/data/definitions/732.html
+  tags: [docker, containers, permissions]
+target:
+  types: [dockerfile, shell]
+matchers:
+  - type: regex
+    regex: '(?m)(^|[;&|(]\s*|\bsudo\s+|\bRUN\s+|\bexec\s+)chmod\s+(-[A-Za-z]+\s+)*(0?777|a\+rwx|o\+w|ugo\+rwx)\b'
+tests:
+  - file: setup.sh
+    expect: no-match
+    content: |
+      echo "never run chmod -R 777 /usr/share"
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM alpine:3.20
+      RUN chmod -R 777 /app
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM alpine:3.20
+      RUN chmod -R 750 /app

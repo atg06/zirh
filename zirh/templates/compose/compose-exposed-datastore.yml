@@ -1,0 +1,71 @@
+id: compose-exposed-datastore
+info:
+  name: Database / cache port published on all interfaces
+  severity: medium
+  cwe: CWE-668
+  description: >
+    A datastore port (PostgreSQL, MySQL, Redis, MongoDB, Elasticsearch, Memcached...)
+    is published without a host IP, so Docker binds it to 0.0.0.0 — and Docker's
+    iptables rules bypass host firewalls such as ufw.
+  remediation: Bind to loopback (`"127.0.0.1:5432:5432"`) or do not publish the port at all; let services talk over the Compose network.
+  references:
+    - https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw
+  tags: [docker-compose, containers, exposure]
+target:
+  types: [docker-compose]
+scope: 'services.*.ports.*'
+matchers:
+  - type: group
+    condition: or
+    matchers:
+      # short syntax "5432:5432" / "0.0.0.0:5432:5432"
+      - type: structure
+        query: '.'
+        value-regex: '^(0\.0\.0\.0:|\[?::\]?:)?(5432|3306|6379|27017|9200|9300|11211|5984|8086|9042|2379|1433|1521|26257|7687)(:\d+)?(/tcp)?$'
+      # long syntax {target, published, host_ip}
+      - type: group
+        condition: and
+        matchers:
+          - type: structure
+            query: 'published'
+            value-regex: '^(5432|3306|6379|27017|9200|9300|11211|5984|8086|9042|2379|1433|1521|26257|7687)$'
+          - type: structure
+            query: 'host_ip'
+            value-regex: '^(127\.|::1$|localhost$)'
+            negative: true
+tests:
+  - file: docker-compose.yml
+    expect: no-match
+    content: |
+      services:
+        db:
+          image: postgres:17
+          ports:
+            - target: 5432
+              published: 5432
+              host_ip: 127.0.0.1
+  - file: docker-compose.yml
+    expect: match
+    content: |
+      services:
+        db:
+          image: postgres:17
+          ports:
+            - target: 5432
+              published: "5432"
+  - file: docker-compose.yml
+    expect: match
+    content: |
+      services:
+        redis:
+          image: redis:7.4
+          ports:
+            - "6379:6379"
+  - file: docker-compose.yml
+    expect: no-match
+    content: |
+      services:
+        redis:
+          image: redis:7.4
+          ports:
+            - "127.0.0.1:6379:6379"

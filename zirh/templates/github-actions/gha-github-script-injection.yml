@@ -1,0 +1,51 @@
+id: gha-github-script-injection
+info:
+  name: Untrusted GitHub context interpolated into actions/github-script
+  severity: high
+  cwe: CWE-94
+  description: >
+    `actions/github-script` evaluates its `script:` input as JavaScript. Expanding
+    attacker-controlled fields (issue/PR text, comments, branch names) into it with
+    `${{ }}` lets an attacker inject JavaScript that runs with the workflow token.
+  remediation: >
+    Read untrusted values from `context.payload` inside the script, or pass them via
+    `env:` and `process.env`, never via `${{ }}` inside `script:`.
+  references:
+    - https://github.com/actions/github-script#a-note-on-security
+  tags: [github-actions, ci, injection, supply-chain]
+target:
+  types: [github-workflow, github-action]
+scope: '**.steps.*'
+matchers:
+  - type: structure
+    query: uses
+    value-regex: '^actions/github-script@'
+    context: true
+  - type: structure
+    query: with.script
+    value-regex: '\$\{\{[^}$]{0,200}?(github[.\[\]\x27" ]{1,8}head_ref|github[.\[\]\x27" ]{1,8}event[.\[\]\x27" ]{1,8}(issue[.\[\]\x27" ]{1,8}(title|body)|pull_request[.\[\]\x27" ]{1,8}(title|body|head[.\[\]\x27" ]{1,8}(ref|label))|comment[.\[\]\x27" ]{1,8}body|review[.\[\]\x27" ]{1,8}body|review_comment[.\[\]\x27" ]{1,8}body|discussion[.\[\]\x27" ]{1,8}(title|body)|commits[.\[\]\x27" ]{1,8}[^}$]{0,80}?message|head_commit[.\[\]\x27" ]{1,8}message|workflow_run[.\[\]\x27" ]{1,8}(head_branch|display_title))|toJSON\([ \t]{0,8}github([.\[\]\x27" ]{1,8}event([.\[\]\x27" ]{1,8}(issue|pull_request|comment|review|review_comment|discussion|head_commit|commits))?)?[ \t]{0,8}\))'
+tests:
+  - file: .github/workflows/label.yml
+    expect: match
+    content: |
+      on: pull_request_target
+      jobs:
+        label:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+              with:
+                script: |
+                  const title = "${{ github.event.pull_request.title }}";
+  - file: .github/workflows/label.yml
+    expect: no-match
+    content: |
+      on: pull_request_target
+      jobs:
+        label:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+              with:
+                script: |
+                  const title = context.payload.pull_request.title;

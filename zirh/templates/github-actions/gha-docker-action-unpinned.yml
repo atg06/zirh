@@ -1,0 +1,38 @@
+id: gha-docker-action-unpinned
+info:
+  name: Docker-based step uses an image tag instead of a digest
+  severity: low
+  cwe: CWE-829
+  description: >
+    `uses: docker://image:tag` pulls whatever the tag points to at run time. Image tags
+    are mutable, so a compromised registry account changes the code your CI executes.
+  remediation: >
+    Reference images by digest: `docker://alpine@sha256:<digest>`.
+  references:
+    - https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#example-using-a-docker-hub-action
+  tags: [github-actions, ci, supply-chain, pinning, containers]
+target:
+  types: [github-workflow, github-action]
+matchers:
+  - type: structure
+    query: '**.steps.*.uses'
+    value-regex: '^docker://(?!.*@sha256:[0-9a-f]{64})'
+tests:
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: docker://alpine:3.20
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: docker://alpine@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

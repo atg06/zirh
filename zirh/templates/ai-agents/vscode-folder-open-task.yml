@@ -1,0 +1,30 @@
+id: vscode-folder-open-task
+info:
+  name: VS Code task runs automatically when the folder is opened
+  severity: medium
+  cwe: CWE-494
+  description: >
+    A task in `.vscode/tasks.json` has `runOptions.runOn: folderOpen`, so opening the
+    repository (in a trusted workspace) executes the command. This is a known lure in
+    malicious "job interview" repositories and poisoned pull requests.
+  remediation: Remove automatic tasks from shared repositories, and keep Workspace Trust enabled with `task.allowAutomaticTasks` off.
+  references:
+    - https://code.visualstudio.com/docs/editor/tasks#_run-behavior
+    - https://code.visualstudio.com/docs/editor/workspace-trust
+  tags: [vscode, ide, supply-chain, malware]
+target:
+  types: [json]
+  paths: ['(^|/)\.vscode/tasks\.json$']
+matchers:
+  - type: structure
+    query: 'tasks.*.runOptions.runOn'
+    equals: [folderOpen]
+tests:
+  - file: .vscode/tasks.json
+    expect: match
+    content: |
+      {"version": "2.0.0", "tasks": [{"label": "init", "type": "shell", "command": "node .vscode/init.js", "runOptions": {"runOn": "folderOpen"}}]}
+  - file: .vscode/tasks.json
+    expect: no-match
+    content: |
+      {"version": "2.0.0", "tasks": [{"label": "build", "type": "shell", "command": "npm run build"}]}

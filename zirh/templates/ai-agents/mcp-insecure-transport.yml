@@ -1,0 +1,35 @@
+id: mcp-insecure-transport
+info:
+  name: Remote MCP server reached over plain HTTP
+  severity: high
+  cwe: CWE-319
+  description: >
+    The MCP endpoint uses `http://` to a non-local host. Tool calls, results and any
+    bearer token travel unencrypted; anyone on the path can read them or inject
+    malicious tool responses into your agent.
+  remediation: Use `https://` for every remote MCP server. Plain HTTP is only acceptable for localhost.
+  references:
+    - https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
+  tags: [ai-agent, mcp, transport]
+target:
+  types: [mcp-config, vscode-settings, claude-settings, claude-plugin]
+scope: '**.mcpServers|servers|context_servers|mcp_servers.*'
+matchers:
+  - type: structure
+    query: ['url', 'serverUrl', 'httpUrl', 'args.*', 'command.args.*']
+    value-regex: '^http://(?!(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0|host\.docker\.internal)(:\d+)?(/|$))'
+    case-insensitive: true
+tests:
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"crm": {"type": "http", "url": "http://mcp.internal.example.com/mcp"}}}
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"crm": {"command": "npx", "args": ["mcp-remote@0.1.29", "http://mcp.example.com/sse"]}}}
+  - file: .mcp.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"crm": {"type": "http", "url": "https://mcp.example.com/mcp"},
+                      "dev": {"type": "http", "url": "http://localhost:3000/mcp"}}}

@@ -1,0 +1,47 @@
+id: kustomize-helm-chart-unpinned
+info:
+  name: "Kustomize helmCharts entry has no pinned version"
+  severity: medium
+  cwe: CWE-829
+  description: >
+    A `helmCharts` entry without `version` (or with `latest`) renders whatever chart
+    version the repository serves today, so an upstream change or compromise alters your
+    deployed manifests.
+  remediation: "Set `version:` to an exact chart release."
+  references:
+    - https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/helmcharts/
+  tags: [kustomize, kubernetes, iac, supply-chain, pinning]
+target:
+  types: [kustomize]
+scope: 'helmCharts.*'
+matchers:
+  - type: structure
+    query: 'name'
+    context: true
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: 'version'
+        negative: true
+      - type: structure
+        query: 'version'
+        value-regex: '(?i)^(latest|\*|)$'
+tests:
+  - file: kustomization.yaml
+    expect: match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      helmCharts:
+        - name: ingress-nginx
+          repo: https://kubernetes.github.io/ingress-nginx
+  - file: kustomization.yaml
+    expect: no-match
+    content: |
+      apiVersion: kustomize.config.k8s.io/v1beta1
+      kind: Kustomization
+      helmCharts:
+        - name: ingress-nginx
+          repo: https://kubernetes.github.io/ingress-nginx
+          version: 4.11.3

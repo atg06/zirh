@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"]
+    },
+    "crm": {
+      "type": "http",
+      "url": "http://crm.example.com/mcp",
+      "headers": {"Authorization": "Bearer Zm9vYmFyYmF6cXV4cXV1eDEyMzQ1Njc4OTA"}
+    }
+  }
+}

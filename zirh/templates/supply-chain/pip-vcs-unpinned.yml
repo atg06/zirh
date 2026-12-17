@@ -1,0 +1,33 @@
+id: pip-vcs-unpinned
+info:
+  name: Python dependency installed from Git without a commit pin
+  severity: low
+  cwe: CWE-829
+  description: >
+    `git+https://...` without `@<commit-sha>` installs whatever the default branch (or
+    a movable tag) contains at install time.
+  remediation: Pin to a full commit hash, e.g. `pkg @ git+https://github.com/org/pkg@<40-char-sha>`.
+  references:
+    - https://pip.pypa.io/en/stable/topics/vcs-support/
+  tags: [python, pip, supply-chain, pinning]
+target:
+  types: [python-requirements]
+matchers:
+  - type: regex
+    group: url
+    regex: '(?m)^(?![ \t]*#)[^\n#]*?(?P<url>\bgit\+(?:https?|ssh)://\S+)'
+    exclude-regex: ['@[0-9a-f]{40}(#\S*)?$']
+tests:
+  - file: requirements.txt
+    expect: match
+    content: |
+      mylib @ git+https://github.com/org/mylib@main
+  - file: requirements.txt
+    expect: no-match
+    content: |
+      mylib @ git+https://github.com/org/mylib@0123456789abcdef0123456789abcdef01234567
+  - file: requirements.txt
+    expect: no-match
+    content: |
+      # install it with: mylib @ git+https://github.com/org/mylib@main
+      requests==2.32.3

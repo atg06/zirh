@@ -1,0 +1,98 @@
+id: tf-open-admin-port
+info:
+  name: Security group / firewall opens SSH, RDP or database ports to the internet
+  severity: high
+  cwe: CWE-284
+  description: >
+    An ingress rule allows 0.0.0.0/0 (or ::/0) on an administrative or
+    database port (22, 3389, 3306, 5432, 6379, 27017, 9200). Internet-wide scanners
+    find such ports within minutes.
+  remediation: Restrict sources to known CIDRs or a VPN/bastion, or use SSM Session Manager / IAP instead of open SSH/RDP.
+  references:
+    - https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
+  tags: [terraform, aws, gcp, azure, iac, exposure]
+target:
+  types: [terraform]
+matchers:
+  - type: regex
+    group: cidr
+    line-group: true     # the finding points at the 0.0.0.0/0 line, not at the block header
+    regex:
+      # inline ingress {} blocks (aws_security_group)
+      - '(?m)^[ \t]*ingress[ \t]*\{(?=[^{}]*(\b(from_port|to_port)[ \t]*=[ \t]*"?(22|3389|3306|5432|6379|27017|9200|1433)\b|\bto_port[ \t]*=[ \t]*"?65535\b|\bprotocol[ \t]*=[ \t]*"(-1|all)"))[^{}]*?(?P<cidr>"(?:0\.0\.0\.0/0|::/0)")'
+      # aws_security_group_rule with type = "ingress"
+      - '(?m)^[ \t]*resource[ \t]+"aws_security_group_rule"[ \t]+"[^"]*"[ \t]*\{(?=[^{}]*\btype[ \t]*=[ \t]*"ingress")(?=[^{}]*(\b(from_port|to_port)[ \t]*=[ \t]*"?(22|3389|3306|5432|6379|27017|9200|1433)\b|\bto_port[ \t]*=[ \t]*"?65535\b|\bprotocol[ \t]*=[ \t]*"(-1|all)"))[^{}]*?(?P<cidr>"(?:0\.0\.0\.0/0|::/0)")'
+      # aws_vpc_security_group_ingress_rule
+      - '(?m)^[ \t]*resource[ \t]+"aws_vpc_security_group_ingress_rule"[ \t]+"[^"]*"[ \t]*\{(?=[^{}]*(\b(from_port|to_port)[ \t]*=[ \t]*"?(22|3389|3306|5432|6379|27017|9200|1433)\b|\bto_port[ \t]*=[ \t]*"?65535\b|\bprotocol[ \t]*=[ \t]*"(-1|all)"))[^{}]*?\bcidr_ipv[46][ \t]*=[ \t]*(?P<cidr>"(?:0\.0\.0\.0/0|::/0)")'
+tests:
+  - file: sg.tf
+    expect: match
+    line: 6
+    content: |
+      resource "aws_security_group_rule" "all" {
+        type        = "ingress"
+        from_port   = 0
+        to_port     = 65535
+        protocol    = "tcp"
+        cidr_blocks = ["0.0.0.0/0"]
+      }
+  - file: sg.tf
+    expect: no-match
+    content: |
+      resource "aws_security_group" "web" {
+        ingress {
+          from_port   = 22
+          to_port     = 22
+          protocol    = "tcp"
+          cidr_blocks = ["10.0.0.0/8"]
+        }
+        egress {
+          from_port   = 0
+          to_port     = 0
+          protocol    = "-1"
+          cidr_blocks = ["0.0.0.0/0"]
+        }
+      }
+  - file: sg.tf
+    expect: match
+    line: 6
+    content: |
+      resource "aws_security_group" "bastion" {
+        ingress {
+          from_port   = 22
+          to_port     = 22
+          protocol    = "tcp"
+          cidr_blocks = ["0.0.0.0/0"]
+        }
+      }
+  - file: sg.tf
+    expect: match
+    line: 6
+    content: |
+      resource "aws_security_group_rule" "ssh" {
+        type        = "ingress"
+        from_port   = 22
+        to_port     = 22
+        protocol    = "tcp"
+        cidr_blocks = ["0.0.0.0/0"]
+      }
+  - file: sg.tf
+    expect: no-match
+    content: |
+      resource "aws_security_group_rule" "ssh" {
+        type        = "ingress"
+        from_port   = 22
+        to_port     = 22
+        protocol    = "tcp"
+        cidr_blocks = ["10.20.0.0/16"]
+      }
+  - file: net.tf
+    expect: match
+    line: 5
+    content: |
+      resource "aws_vpc_security_group_ingress_rule" "db" {
+        from_port   = 5432
+        to_port     = 5432
+        ip_protocol = "tcp"
+        cidr_ipv4   = "0.0.0.0/0"
+      }

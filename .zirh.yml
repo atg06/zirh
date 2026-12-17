@@ -1,0 +1,7 @@
+# Zirh's own configuration for scanning this repository.
+exclude:
+  - examples/            # intentionally vulnerable demo repository
+  - tests/
+  - bench/               # benchmark corpus of fake vulnerable samples (OZ-038)
+  - zirh/templates/    # templates embed intentionally vulnerable test fixtures
+fail-on: medium

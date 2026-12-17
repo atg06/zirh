@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+tests/data/sarif-schema-2.1.0.json
+zirh.sarif
+# OZ-038: generated benchmark corpus (fake secrets are assembled at build time; labels stay committed)
+bench/corpus/
+
+# Added by pre-publish check
+*.pyc
+.coverage
+.ruff_cache/
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+.DS_Store
+Thumbs.db
+*.orig
+*.rej
+ofis/
+.claude/

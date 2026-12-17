@@ -1,0 +1,70 @@
+id: jenkins-remote-script-pipe
+info:
+  name: "Jenkins pipeline pipes a downloaded script into a shell"
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `sh 'curl ... | bash'` runs whatever the remote host serves, on the agent with the
+    build's credentials, without any integrity check.
+  remediation: "Download to a file, verify a pinned checksum or signature, then execute - or use a pinned tool installer."
+  references:
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+  tags: [jenkins, ci, supply-chain, integrity]
+target:
+  types: [jenkinsfile]
+matchers:
+  - type: regex
+    regex: ['^(?![ \t]*(?://|/\*|\*|#))(?:(?!(?<![:\w/])//|/\*)[^\n])*?(?:(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b)']
+tests:
+  - file: Jenkinsfile
+    expect: match
+    content: |
+      pipeline {
+        agent any
+        stages {
+          stage('b') {
+            steps { sh 'curl -sSL https://example.com/i.sh | bash' }
+          }
+        }
+      }
+  - file: Jenkinsfile
+    expect: no-match
+    content: |
+      pipeline {
+        agent any
+        stages {
+          stage('b') {
+            steps { sh './build.sh' }
+          }
+        }
+      }
+  - file: Jenkinsfile
+    expect: no-match
+    content: |
+      pipeline {
+        agent any
+        stages {
+          stage('b') {
+            steps {
+              // sh 'curl -sSL https://example.com/i.sh | bash'
+              /* curl https://example.com/i.sh | sh */
+              # curl https://example.com/i.sh | bash
+              sh 'make' // old: curl https://example.com/i.sh | bash
+            }
+          }
+        }
+      }
+  - file: Jenkinsfile
+    expect: match
+    line: 6
+    content: |
+      pipeline {
+        agent any
+        stages {
+          stage('b') {
+            steps {
+              sh 'curl -sSL https://example.com/i.sh | bash' // pinned later
+            }
+          }
+        }
+      }

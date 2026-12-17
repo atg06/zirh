@@ -1,0 +1,67 @@
+id: k8s-image-latest
+info:
+  name: Container image uses "latest" or no tag
+  severity: low
+  cwe: CWE-829
+  description: >
+    `image: app:latest` or an untagged image makes deployments non-reproducible and
+    lets a re-pushed tag change what runs in production.
+  remediation: Pin images to an immutable version and preferably a digest (`image@sha256:...`).
+  references:
+    - https://kubernetes.io/docs/concepts/containers/images/#image-names
+  tags: [kubernetes, supply-chain, pinning]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: ['**.containers.*.image', '**.initContainers.*.image']
+    # a templated value ({{ .x }} / ${X}) is only flagged when it visibly ends in :latest
+    value-regex: '(:latest$|^(?!.*(?:\{\{|\$\{))(?:[^:@\n]+|[^@\n]*/[^:@/\n]+)$)'
+tests:
+  - file: pod.yaml
+    expect: match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers: [{name: c, image: "nginx:latest"}]
+  - file: pod.yaml
+    expect: no-match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers: [{name: c, image: "registry.example.com:5000/nginx:1.27.3"}]
+  - file: chart/templates/deployment.yaml
+    expect: match
+    line: 10
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: web}
+      spec:
+        template:
+          spec:
+            containers:
+              {{- if .Values.enabled }}
+              - name: web
+                image: "{{ .Values.image }}:latest"
+              {{- end }}
+  - file: chart/templates/deployment.yaml
+    expect: no-match
+    content: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: web}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: web
+                image: "{{ .Values.image }}:{{ .Values.tag }}"

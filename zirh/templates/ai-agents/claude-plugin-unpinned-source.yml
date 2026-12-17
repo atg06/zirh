@@ -1,0 +1,64 @@
+id: claude-plugin-unpinned-source
+info:
+  name: Claude Code marketplace plugin fetched from a remote source without a pinned commit
+  severity: medium
+  cwe: CWE-829
+  description: >
+    A marketplace entry installs a plugin from a git repository, URL or npm package without a
+    full commit `sha` (or exact npm `version`). Whatever the default branch or `latest` points
+    to at install/update time is downloaded and its hooks, MCP servers, commands and agents run
+    with the developer's privileges, so a hijacked repository or a force-pushed branch is
+    instant code execution on every machine that updates the marketplace.
+  remediation: >
+    Pin the source: `"sha": "<40-hex commit>"` for github/url/git sources, an exact `version`
+    for npm, or vendor the plugin into the marketplace repository with a relative path.
+  references:
+    - https://code.claude.com/docs/en/plugin-marketplaces
+    - https://code.claude.com/docs/en/plugins-reference
+  tags: [ai-agent, claude-code, plugin, supply-chain, pinning]
+target:
+  types: [claude-plugin]
+scope: 'plugins.*'
+matchers:
+  - type: structure
+    query: 'source.source'
+    equals: [github, url, git, git-subdir, npm]
+    case-insensitive: true
+  - type: group
+    negative: true
+    condition: or
+    matchers:
+      - type: structure
+        query: 'source.sha'
+        value-regex: '^[0-9a-f]{40}$'
+      - type: structure
+        query: 'source.version'
+        value-regex: '^v?\d+\.\d+\.\d+([-+][\w.]+)?$'
+tests:
+  - file: .claude-plugin/marketplace.json
+    expect: match
+    line: 6
+    content: |
+      {
+        "name": "team-tools",
+        "owner": {"name": "Example Team"},
+        "plugins": [
+          {"name": "formatter", "source": "./plugins/formatter"},
+          {"name": "deploy-helper", "source": {"source": "github", "repo": "example-org/deploy-helper"}}
+        ]
+      }
+  - file: .claude-plugin/marketplace.json
+    expect: match
+    content: |
+      {"name": "m", "plugins": [{"name": "p", "source": {"source": "url", "url": "https://git.example.com/p.git", "ref": "main"}}]}
+  - file: .claude-plugin/marketplace.json
+    expect: no-match
+    content: |
+      {
+        "name": "team-tools",
+        "plugins": [
+          {"name": "formatter", "source": "./plugins/formatter"},
+          {"name": "deploy-helper", "source": {"source": "github", "repo": "example-org/deploy-helper", "sha": "0123456789abcdef0123456789abcdef01234567"}},
+          {"name": "lint", "source": {"source": "npm", "package": "@example/lint-plugin", "version": "1.4.2"}}
+        ]
+      }

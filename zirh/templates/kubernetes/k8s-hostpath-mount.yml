@@ -1,0 +1,50 @@
+id: k8s-hostpath-mount
+info:
+  name: Pod mounts a sensitive hostPath volume
+  severity: high
+  cwe: CWE-668
+  description: >
+    A hostPath volume exposes the node filesystem. Mounting `/`, `/etc`, `/root`,
+    `/var/lib/kubelet`, `/proc` or a container runtime socket (docker.sock,
+    containerd.sock, crio.sock) is effectively node takeover.
+  remediation: Use persistent volumes, ConfigMaps or Secrets instead; if a hostPath is required, mount a narrow path read-only.
+  references:
+    - https://kubernetes.io/docs/concepts/storage/volumes/#hostpath
+  tags: [kubernetes, escape, pss-baseline]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: '**.volumes.*.hostPath.path'
+    value-regex: '^(/|/etc/?.*|/root/?.*|/home/?|/proc/?.*|/sys/?|/boot/?|/var/lib/kubelet/?.*|/var/lib/docker/?|/var/run/?|/run/?|.*/(docker|containerd|crio|cri-dockerd)\.sock)$'
+tests:
+  - file: ds.yaml
+    expect: match
+    content: |
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata: {name: x}
+      spec:
+        template:
+          spec:
+            containers: [{name: c, image: example/x:1}]
+            volumes:
+              - name: sock
+                hostPath: {path: /var/run/docker.sock}
+  - file: ds.yaml
+    expect: no-match
+    content: |
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata: {name: x}
+      spec:
+        template:
+          spec:
+            containers: [{name: c, image: example/x:1}]
+            volumes:
+              - name: logs
+                hostPath: {path: /var/log/app}

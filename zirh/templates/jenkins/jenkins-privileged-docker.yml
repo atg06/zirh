@@ -1,0 +1,48 @@
+id: jenkins-privileged-docker
+info:
+  name: "Jenkins runs a privileged / host-mounting container"
+  severity: high
+  cwe: CWE-250
+  description: >
+    `args '--privileged'`, a mounted `docker.sock`, `--cap-add SYS_ADMIN` or host
+    namespaces give the build root-equivalent control of the agent; a compromised
+    dependency can escape to it.
+  remediation: "Remove the flag; use rootless builds (kaniko, buildah) or a dedicated ephemeral agent."
+  references:
+    - https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+  tags: [jenkins, ci, containers, privileged]
+target:
+  types: [jenkinsfile]
+matchers:
+  - type: regex
+    regex: ['(?:\bargs\b|docker[ \t]{1,5}run|\bsh\b)[^\n]{0,200}(?:--privileged|docker\.sock|--cap-add[ =]{1,3}(?:SYS_ADMIN|ALL)\b|--(?:pid|net|network|ipc)[ =]{1,3}host\b)']
+tests:
+  - file: Jenkinsfile
+    expect: match
+    content: |
+      pipeline {
+        agent {
+          docker {
+            image 'maven:3.9.9'
+            args '-v /var/run/docker.sock:/var/run/docker.sock'
+          }
+        }
+        stages { stage('b') { steps { sh 'mvn -v' } } }
+      }
+  - file: Jenkinsfile
+    expect: match
+    content: |
+      pipeline { agent any
+        stages { stage('b') { steps { sh 'docker run --privileged img' } } } }
+  - file: Jenkinsfile
+    expect: no-match
+    content: |
+      pipeline {
+        agent {
+          docker {
+            image 'maven:3.9.9'
+            args '-v $HOME/.m2:/root/.m2'
+          }
+        }
+        stages { stage('b') { steps { sh 'mvn -v' } } }
+      }

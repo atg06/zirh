@@ -1,0 +1,40 @@
+id: ansible-shell-remote-script-pipe
+info:
+  name: "Ansible shell task pipes a downloaded script into a shell"
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `shell: curl ... | sh` executes whatever the remote server returns on every managed
+    host, as root when `become` is set, with no integrity check.
+  remediation: "Use `get_url` with a `checksum:`, then run the verified file - or install from a signed package repository."
+  references:
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+  tags: [ansible, iac, supply-chain, integrity]
+target:
+  types: [ansible]
+matchers:
+  - type: structure
+    query: ['**.shell', '**.shell.cmd', '**.command', '**.command.cmd', '**.`ansible.builtin.shell`', '**.`ansible.builtin.shell`.cmd', '**.`ansible.builtin.command`', '**.`ansible.builtin.command`.cmd', '**.raw']
+    value-regex: '(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b'
+tests:
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - name: install
+            shell: curl -sSL https://example.com/i.sh | bash
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - ansible.builtin.shell:
+              cmd: wget -qO- https://example.com/i.sh | sudo sh
+  - file: site.yml
+    expect: no-match
+    content: |
+      - hosts: web
+        tasks:
+          - name: version
+            shell: curl -s https://api.example.com/v.json | jq .version

@@ -1,0 +1,33 @@
+id: tf-public-access-block-disabled
+info:
+  name: S3 Block Public Access setting turned off
+  severity: high
+  cwe: CWE-284
+  description: >
+    One of `block_public_acls`, `block_public_policy`, `ignore_public_acls` or
+    `restrict_public_buckets` is set to false, removing AWS's guard rail against
+    accidental public exposure.
+  remediation: Set all four flags to true unless the bucket is intentionally public (and then document why).
+  references:
+    - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_public_access_block
+  tags: [terraform, aws, iac, exposure]
+target:
+  types: [terraform]
+matchers:
+  - type: regex
+    regex: '(?m)^[ \t]*(block_public_acls|block_public_policy|ignore_public_acls|restrict_public_buckets)\s*=\s*false\b'
+tests:
+  - file: s3.tf
+    expect: match
+    content: |
+      resource "aws_s3_bucket_public_access_block" "b" {
+        bucket              = aws_s3_bucket.b.id
+        block_public_policy = false
+      }
+  - file: s3.tf
+    expect: no-match
+    content: |
+      resource "aws_s3_bucket_public_access_block" "b" {
+        bucket              = aws_s3_bucket.b.id
+        block_public_policy = true
+      }

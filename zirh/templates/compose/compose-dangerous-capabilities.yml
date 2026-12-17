@@ -1,0 +1,43 @@
+id: compose-dangerous-capabilities
+info:
+  name: Compose service adds dangerous Linux capabilities or disables confinement
+  severity: high
+  cwe: CWE-250
+  description: >
+    Capabilities such as SYS_ADMIN, SYS_PTRACE, SYS_MODULE, NET_ADMIN or ALL — or
+    `seccomp:unconfined` / `apparmor:unconfined` — are common building blocks of
+    container escapes.
+  remediation: >
+    Drop all capabilities (`cap_drop: [ALL]`) and add back only narrowly-scoped ones such as NET_BIND_SERVICE.
+  references:
+    - https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+  tags: [docker-compose, containers, escape]
+target:
+  types: [docker-compose]
+matchers:
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: 'services.*.cap_add.*'
+        value-regex: '^(CAP_)?(SYS_ADMIN|SYS_PTRACE|SYS_MODULE|SYS_RAWIO|DAC_READ_SEARCH|NET_ADMIN|BPF|ALL)$'
+        case-insensitive: true
+      - type: structure
+        query: 'services.*.security_opt.*'
+        value-regex: '(seccomp|apparmor)[:=]unconfined|no-new-privileges[:=]false'
+tests:
+  - file: docker-compose.yml
+    expect: match
+    content: |
+      services:
+        vpn:
+          image: example/vpn:1
+          cap_add: [NET_ADMIN, SYS_ADMIN]
+  - file: docker-compose.yml
+    expect: no-match
+    content: |
+      services:
+        web:
+          image: example/web:1
+          cap_drop: [ALL]
+          cap_add: [NET_BIND_SERVICE]

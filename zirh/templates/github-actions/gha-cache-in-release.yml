@@ -1,0 +1,51 @@
+id: gha-cache-in-release
+info:
+  name: Release/publish workflow restores a shared Actions cache
+  severity: medium
+  cwe: CWE-349
+  description: >
+    Actions caches are shared across workflows on the same branch scope. A low-privilege
+    workflow (or a compromised one) can poison a cache entry that a release workflow
+    later restores, injecting code into published artifacts ("cache poisoning").
+  remediation: >
+    Do not restore caches (`actions/cache`, `setup-*` with `cache:`) in workflows that
+    publish packages, images or releases; build releases from a clean state.
+  references:
+    - https://adnanthekhan.com/2024/05/06/the-monsters-in-your-build-cache-github-actions-cache-poisoning/
+  tags: [github-actions, ci, supply-chain, cache-poisoning]
+target:
+  types: [github-workflow]
+  paths: ['(release|publish|deploy|cd)[^/]*\.ya?ml$']
+matchers:
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: '**.steps.*.uses'
+        value-regex: '^actions/cache(/restore)?@'
+      - type: structure
+        query: '**.steps.*.with.cache'
+        value-regex: '^(npm|yarn|pnpm|pip|pipenv|poetry|gradle|maven|sbt|true)$'
+tests:
+  - file: .github/workflows/release.yml
+    expect: match
+    content: |
+      on: {push: {tags: ['v*']}}
+      jobs:
+        publish:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/setup-node@v4
+              with: {node-version: 22, cache: npm}
+            - run: npm publish
+  - file: .github/workflows/release.yml
+    expect: no-match
+    content: |
+      on: {push: {tags: ['v*']}}
+      jobs:
+        publish:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/setup-node@v4
+              with: {node-version: 22}
+            - run: npm publish

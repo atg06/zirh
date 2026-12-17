@@ -1,0 +1,29 @@
+id: npm-remote-dependency
+info:
+  name: Dependency installed from a URL or Git ref instead of the registry
+  severity: medium
+  cwe: CWE-829
+  description: >
+    The dependency points at a tarball URL, Git repository or `user/repo` shorthand.
+    Such sources bypass registry integrity metadata and, unless pinned to a full
+    commit hash, change whenever the branch or URL content changes.
+  remediation: Publish to (or consume from) a registry with a version range, or pin Git dependencies to a full 40-character commit SHA.
+  references:
+    - https://docs.npmjs.com/cli/configuring-npm/package-json#git-urls-as-dependencies
+  tags: [npm, supply-chain, pinning]
+target:
+  types: [npm-package]
+matchers:
+  - type: structure
+    query: ['dependencies.*', 'devDependencies.*', 'optionalDependencies.*', 'peerDependencies.*']
+    value-regex: '^(https?://|git(\+(ssh|https?|file))?://|git@|github:|gitlab:|bitbucket:|[\w.-]+/[\w.-]+(#[^#]*)?$)'
+    exclude-regex: ['#[0-9a-f]{40}$', '^(workspace|file|link|npm|portal|patch):']
+tests:
+  - file: package.json
+    expect: match
+    content: |
+      {"dependencies": {"left-pad": "github:someone/left-pad#main", "react": "^19.0.0"}}
+  - file: package.json
+    expect: no-match
+    content: |
+      {"dependencies": {"left-pad": "github:someone/left-pad#0123456789abcdef0123456789abcdef01234567", "react": "^19.0.0", "ui": "workspace:*"}}

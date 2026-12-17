@@ -1,0 +1,51 @@
+id: ansible-world-writable-mode
+info:
+  name: "Ansible file mode is world-writable"
+  severity: medium
+  cwe: CWE-732
+  description: >
+    `mode: 0777` / `0666` (or `o+w`) lets any local user modify the file or directory,
+    which is a straightforward privilege escalation path for scripts, configs and service
+    directories.
+  remediation: "Use the narrowest mode that works (0644 for files, 0755 for directories, 0600 for secrets) and set owner/group explicitly."
+  references:
+    - https://docs.ansible.com/ansible/latest/collections/ansible/builtin/file_module.html
+  tags: [ansible, iac, permissions]
+target:
+  types: [ansible]
+matchers:
+  - type: structure
+    query: '**.mode'
+    value-regex: '(?i)^(?:0o?)?[0-7]{0,1}[0-7]{2}[2367]$|^(?:a|o|ugo)\+[rwxXst]{0,3}w'
+tests:
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - file:
+              path: /srv/app
+              state: directory
+              mode: '0777'
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - copy:
+              src: a.conf
+              dest: /etc/a.conf
+              mode: 0666
+  - file: site.yml
+    expect: no-match
+    content: |
+      - hosts: web
+        tasks:
+          - file:
+              path: /srv/app
+              state: directory
+              mode: '0755'
+          - copy:
+              src: a.conf
+              dest: /etc/a.conf
+              mode: u=rw,g=r,o=r

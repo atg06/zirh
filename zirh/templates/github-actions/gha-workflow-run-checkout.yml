@@ -1,0 +1,58 @@
+id: gha-workflow-run-checkout
+info:
+  name: workflow_run workflow checks out code from the triggering run
+  severity: high
+  cwe: CWE-829
+  description: >
+    `workflow_run` workflows run with base-repo privileges even when the triggering run
+    came from a fork. Checking out `github.event.workflow_run.head_sha/head_branch` and
+    building it executes untrusted code with secrets.
+  remediation: >
+    Treat everything from the triggering run as data. Do not check out or execute its
+    code; download artifacts and validate them before use.
+  references:
+    - https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+  tags: [github-actions, ci, supply-chain, pwn-request]
+target:
+  types: [github-workflow]
+matchers:
+  - type: group
+    condition: or
+    context: true
+    matchers:
+      - type: structure
+        query: ['on', 'on.*']
+        value-regex: '^workflow_run$'
+      - type: structure
+        query: 'on.workflow_run'
+  - type: structure
+    query: ['**.steps.*.with.ref', '**.steps.*.run']
+    value-regex: 'github\.event\.workflow_run\.head_(sha|branch)'
+tests:
+  - file: .github/workflows/post.yml
+    expect: match
+    content: |
+      on:
+        workflow_run:
+          workflows: [CI]
+          types: [completed]
+      jobs:
+        deploy:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.event.workflow_run.head_sha }}
+            - run: make deploy
+  - file: .github/workflows/post.yml
+    expect: no-match
+    content: |
+      on:
+        workflow_run:
+          workflows: [CI]
+          types: [completed]
+      jobs:
+        report:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/download-artifact@v4

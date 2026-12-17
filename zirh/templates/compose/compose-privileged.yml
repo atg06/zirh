@@ -1,0 +1,33 @@
+id: compose-privileged
+info:
+  name: Compose service runs in privileged mode
+  severity: high
+  cwe: CWE-250
+  description: >
+    `privileged: true` disables nearly all container isolation (all capabilities, all
+    devices, no seccomp/AppArmor). A compromise of this service is a compromise of the host.
+  remediation: Remove `privileged` and grant only the specific `cap_add`/`devices` the service needs.
+  references:
+    - https://docs.docker.com/reference/compose-file/services/#privileged
+  tags: [docker-compose, containers, escape]
+target:
+  types: [docker-compose]
+matchers:
+  - type: structure
+    query: 'services.*.privileged'
+    equals: [true]
+tests:
+  - file: docker-compose.yml
+    expect: match
+    content: |
+      services:
+        agent:
+          image: example/agent:1.0
+          privileged: true
+  - file: docker-compose.yml
+    expect: no-match
+    content: |
+      services:
+        agent:
+          image: example/agent:1.0
+          privileged: false

@@ -1,0 +1,63 @@
+id: cfn-sg-open-admin-port
+info:
+  name: "CloudFormation security group opens an admin or data port to the internet"
+  severity: high
+  cwe: CWE-284
+  description: >
+    An ingress rule from `0.0.0.0/0` or `::/0` on SSH, RDP, database, Docker or cache
+    ports (or on all protocols) exposes the service to internet-wide scanning and brute
+    force.
+  remediation: "Restrict `CidrIp` to a bridge/VPN range or use a security-group source; use SSM Session Manager instead of public SSH/RDP."
+  references:
+    - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html
+  tags: [cloudformation, aws, iac, exposure, network]
+target:
+  types: [cloudformation]
+scope: '**.SecurityGroupIngress.*'
+matchers:
+  - type: structure
+    query: ['CidrIp', 'CidrIpv6']
+    equals: ['0.0.0.0/0', '::/0']
+    context: true
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: ['FromPort', 'ToPort']
+        equals: [22, 23, 445, 1433, 2375, 3306, 3389, 5432, 5900, 6379, 9200, 11211, 27017]
+      - type: structure
+        query: 'IpProtocol'
+        equals: ['-1', -1]
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        SG:
+          Type: AWS::EC2::SecurityGroup
+          Properties:
+            GroupDescription: web
+            SecurityGroupIngress:
+              - IpProtocol: tcp
+                FromPort: 22
+                ToPort: 22
+                CidrIp: 0.0.0.0/0
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        SG:
+          Type: AWS::EC2::SecurityGroup
+          Properties:
+            GroupDescription: web
+            SecurityGroupIngress:
+              - IpProtocol: tcp
+                FromPort: 443
+                ToPort: 443
+                CidrIp: 0.0.0.0/0
+              - IpProtocol: tcp
+                FromPort: 22
+                ToPort: 22
+                CidrIp: 10.0.0.0/8

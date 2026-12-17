@@ -1,0 +1,44 @@
+id: ansible-insecure-http-download
+info:
+  name: "Ansible downloads over plain http://"
+  severity: medium
+  cwe: CWE-319
+  description: >
+    `get_url` / `uri` with an `http://` URL has no transport integrity: anyone on the path
+    can swap the file you then install or execute.
+  remediation: "Use https:// and add a `checksum:` for downloaded artifacts."
+  references:
+    - https://docs.ansible.com/ansible/latest/collections/ansible/builtin/get_url_module.html
+  tags: [ansible, iac, transport, supply-chain]
+target:
+  types: [ansible]
+matchers:
+  - type: structure
+    query: ['**.get_url.url', '**.`ansible.builtin.get_url`.url', '**.uri.url', '**.`ansible.builtin.uri`.url', '**.get_url', '**.uri', '**.`ansible.builtin.get_url`', '**.`ansible.builtin.uri`']
+    value-regex: '(?i)(^|\burl=)[\"'']?http://(?!(localhost|127\.|\[::1\]))'
+tests:
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - get_url:
+              url: http://example.com/a.tgz
+              dest: /tmp/a.tgz
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - ansible.builtin.uri: url=http://api.example.com/x method=GET
+  - file: site.yml
+    expect: no-match
+    content: |
+      - hosts: web
+        tasks:
+          - get_url:
+              url: https://example.com/a.tgz
+              dest: /tmp/a.tgz
+              checksum: sha256:abc123
+          - uri:
+              url: http://localhost:8080/health

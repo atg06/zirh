@@ -1,0 +1,40 @@
+id: circleci-unpinned-docker-image
+info:
+  name: "CircleCI Docker image is untagged or uses \"latest\""
+  severity: low
+  cwe: CWE-829
+  description: >
+    A job image without an immutable tag lets a re-pushed image change what builds your
+    code and sees its secrets.
+  remediation: "Pin the image to a version tag and preferably a digest."
+  references:
+    - https://circleci.com/docs/using-docker/
+  tags: [circleci, ci, supply-chain, pinning]
+target:
+  types: [circleci]
+matchers:
+  - type: structure
+    query: ['**.docker.*.image']
+    value-regex: '(:latest$|^[^:@$<]+$)'
+    exclude-regex: ['\$']
+tests:
+  - file: .circleci/config.yml
+    expect: match
+    content: |
+      version: 2.1
+      jobs:
+        b:
+          docker:
+            - image: node:latest
+          steps:
+            - checkout
+  - file: .circleci/config.yml
+    expect: no-match
+    content: |
+      version: 2.1
+      jobs:
+        b:
+          docker:
+            - image: cimg/node:22.11
+          steps:
+            - checkout

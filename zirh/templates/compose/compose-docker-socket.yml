@@ -1,0 +1,35 @@
+id: compose-docker-socket
+info:
+  name: Docker socket mounted into a container
+  severity: high
+  cwe: CWE-250
+  description: >
+    Mounting `/var/run/docker.sock` gives the container full control of the Docker
+    daemon, which is equivalent to root on the host.
+  remediation: Avoid it; if unavoidable, use a filtering proxy (e.g. docker-socket-proxy) exposing only the API calls needed, read-only.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html#rule-1-do-not-expose-the-docker-daemon-socket-even-to-the-containers
+  tags: [docker-compose, containers, escape]
+target:
+  types: [docker-compose]
+matchers:
+  - type: structure
+    query: ['services.*.volumes.*', 'services.*.volumes.*.source']
+    value-regex: '(^|:)/?(var/)?run/docker\.sock(:|$)|docker_engine'
+tests:
+  - file: compose.yaml
+    expect: match
+    content: |
+      services:
+        traefik:
+          image: traefik:v3.2
+          volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+  - file: compose.yaml
+    expect: no-match
+    content: |
+      services:
+        web:
+          image: nginx:1.27
+          volumes:
+            - ./site:/usr/share/nginx/html:ro

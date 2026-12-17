@@ -1,0 +1,33 @@
+id: helm-values-host-namespaces
+info:
+  name: Helm values share the host network, PID or IPC namespace
+  severity: high
+  cwe: CWE-668
+  description: >
+    `hostNetwork`, `hostPID` or `hostIPC` set to true in values.yaml break pod isolation: the pod can sniff node traffic, see every process on the node or read shared memory.
+  remediation: "Leave these values false; use Services/NodePorts for networking and dedicated DaemonSets only where unavoidable."
+  references:
+    - https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline
+  tags: [helm, kubernetes, isolation]
+target:
+  types: [helm-values]
+matchers:
+  - type: structure
+    query: ['**.hostNetwork', '**.hostPID', '**.hostIPC']
+    equals: [true]
+tests:
+  - file: mychart/values.yaml
+    expect: match
+    content: |
+      agent:
+        hostNetwork: true
+  - file: mychart/values.yaml
+    expect: match
+    content: |
+      hostPID: true
+  - file: mychart/values.yaml
+    expect: no-match
+    content: |
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false

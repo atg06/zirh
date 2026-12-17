@@ -1,0 +1,54 @@
+id: dockerfile-no-user
+info:
+  name: Container runs as root (no USER instruction)
+  severity: medium
+  cwe: CWE-250
+  description: >
+    The final stage of the Dockerfile never switches to a non-root user, so the application runs as
+    root inside the container. A code-execution bug then has root privileges and a much
+    easier path to escape the container.
+  remediation: >
+    Create an unprivileged user and add `USER app` (or a numeric UID such as `USER 10001`)
+    after installing packages.
+  references:
+    - https://docs.docker.com/build/building/best-practices/#user
+  tags: [docker, containers, least-privilege]
+target:
+  types: [dockerfile]
+matchers:
+  # The last FROM (final stage) with no USER instruction after it. Builder stages
+  # never run as the shipped image, so they are not reported.
+  - type: regex
+    regex: '(?ims)^[ \t]*FROM[ \t]+(?!(--platform=\S+[ \t]+)?(scratch\b|\S*nonroot))(?:(?!^[ \t]*(?:FROM|USER)[ \t]).)*\Z'
+tests:
+  - file: Dockerfile
+    expect: match
+    line: 5
+    content: |
+      FROM golang:1.23 AS build
+      USER builder
+      RUN go build -o /app .
+
+      FROM debian:12-slim
+      COPY --from=build /app /app
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM golang:1.23 AS build
+      RUN go build -o /app .
+      FROM gcr.io/distroless/static-debian12:nonroot
+      COPY --from=build /app /app
+  - file: Dockerfile
+    expect: match
+    line: 1
+    content: |
+      FROM python:3.12-slim
+      COPY . /app
+      CMD ["python", "/app/main.py"]
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM python:3.12-slim
+      RUN useradd -u 10001 app
+      USER app
+      CMD ["python", "/app/main.py"]

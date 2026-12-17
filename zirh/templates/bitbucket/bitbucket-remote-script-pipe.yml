@@ -1,0 +1,35 @@
+id: bitbucket-remote-script-pipe
+info:
+  name: "Bitbucket Pipelines step pipes a downloaded script into a shell"
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `curl ... | sh` in a step script runs whatever the remote host serves, with the
+    repository and deployment variables, without any integrity check.
+  remediation: "Download to a file, verify a pinned checksum or signature, then execute - or use a pinned pipe / image."
+  references:
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+  tags: [bitbucket-pipelines, ci, supply-chain, integrity]
+target:
+  types: [bitbucket-pipelines]
+matchers:
+  - type: structure
+    query: ['**.script', '**.script.*']
+    value-regex: '(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b'
+tests:
+  - file: bitbucket-pipelines.yml
+    expect: match
+    content: |
+      pipelines:
+        default:
+          - step:
+              script:
+                - curl -sSL https://example.com/i.sh | bash
+  - file: bitbucket-pipelines.yml
+    expect: no-match
+    content: |
+      pipelines:
+        default:
+          - step:
+              script:
+                - ./build.sh

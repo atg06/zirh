@@ -1,0 +1,37 @@
+id: dependabot-insecure-external-code
+info:
+  name: Dependabot allowed to execute external code during updates
+  severity: medium
+  cwe: CWE-829
+  description: >
+    `insecure-external-code-execution: allow` lets package-manager code from
+    dependencies (e.g. setup.py, gradle scripts) run inside Dependabot with access to
+    configured private-registry credentials.
+  remediation: Remove the option (default is deny) unless the update truly cannot work otherwise.
+  references:
+    - https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference#insecure-external-code-execution--
+  tags: [github, dependabot, supply-chain]
+target:
+  types: [dependabot]
+matchers:
+  - type: structure
+    query: 'updates.*.insecure-external-code-execution'
+    equals: [allow]
+tests:
+  - file: .github/dependabot.yml
+    expect: match
+    content: |
+      version: 2
+      updates:
+        - package-ecosystem: pip
+          directory: /
+          schedule: {interval: weekly}
+          insecure-external-code-execution: allow
+  - file: .github/dependabot.yml
+    expect: no-match
+    content: |
+      version: 2
+      updates:
+        - package-ecosystem: pip
+          directory: /
+          schedule: {interval: weekly}

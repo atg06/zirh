@@ -1,0 +1,58 @@
+id: dockerfile-latest-tag
+info:
+  name: Base image uses the mutable "latest" tag or no tag at all
+  severity: low
+  cwe: CWE-829
+  description: >
+    `FROM image:latest` (or `FROM image` with no tag, which means the same) makes builds
+    non-reproducible and silently pulls in whatever is published under that tag, including a
+    compromised image. Build-stage names (`FROM builder`), `scratch` and `${ARG}` images are not
+    reported.
+  remediation: Pin the base image to a specific version and digest, e.g. `FROM node:22.11-alpine@sha256:...`.
+  references:
+    - https://docs.docker.com/build/building/best-practices/#from
+  tags: [docker, containers, supply-chain, pinning]
+target:
+  types: [dockerfile]
+matchers-condition: or
+matchers:
+  - type: regex
+    regex: '(?i)^[ \t]*FROM\s+(--platform=\S+\s+)?\S+:latest(\s|$)'
+  - type: regex
+    # FROM image (no tag, no digest, no variable): not scratch, not an earlier "AS stage"
+    group: img
+    exclude-defined-before:
+      - '(?im)^[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*\S+[ \t]+AS[ \t]+([\w.-]+)'
+    regex: '(?im)^[ \t]*FROM[ \t]+(?:--platform=\S+[ \t]+)?(?!scratch\b)(?P<img>[a-z0-9][\w./-]{0,200})(?:[ \t]+AS[ \t]+[\w.-]+)?[ \t]*\r?$'
+tests:
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM ubuntu:latest
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM ubuntu:24.04
+  - file: Dockerfile
+    expect: match
+    line: 1
+    content: |
+      FROM node
+      USER node
+  - file: Dockerfile
+    expect: match
+    line: 3
+    content: |
+      FROM golang:1.23 AS build
+      RUN go build -o /app .
+      FROM alpine AS final
+      COPY --from=build /app /app
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      ARG BASE=debian:12.8
+      FROM golang:1.23 AS build
+      FROM build AS test
+      FROM ${BASE} AS runtime
+      FROM scratch
+      FROM --platform=$BUILDPLATFORM alpine:3.20@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

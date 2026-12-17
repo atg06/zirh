@@ -1,0 +1,37 @@
+id: gha-write-all-permissions
+info:
+  name: Workflow grants write-all token permissions
+  severity: high
+  cwe: CWE-250
+  description: >
+    `permissions: write-all` gives the GITHUB_TOKEN write access to code, packages,
+    releases and more. Any injection or compromised dependency in the workflow can then
+    push code or publish releases.
+  remediation: >
+    Set `permissions: {}` or `contents: read` at the top level and grant only the
+    specific scopes each job needs.
+  references:
+    - https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token
+  tags: [github-actions, ci, least-privilege]
+target:
+  types: [github-workflow]
+matchers:
+  - type: structure
+    query: ['permissions', 'jobs.*.permissions']
+    equals: [write-all]
+tests:
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: push
+      permissions: write-all
+      jobs:
+        b: {runs-on: ubuntu-latest, steps: [{run: make}]}
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: push
+      permissions:
+        contents: read
+      jobs:
+        b: {runs-on: ubuntu-latest, steps: [{run: make}]}

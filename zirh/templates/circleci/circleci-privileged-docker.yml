@@ -1,0 +1,38 @@
+id: circleci-privileged-docker
+info:
+  name: "CircleCI step runs a privileged / host-mounting container"
+  severity: high
+  cwe: CWE-250
+  description: >
+    `--privileged`, a mounted `docker.sock`, `--cap-add SYS_ADMIN` or host namespaces in a
+    `docker run` give the step root-equivalent control of the executor, and a compromised
+    dependency can escape to it.
+  remediation: "Remove the flag; use `setup_remote_docker` or rootless builds instead of privileged containers."
+  references:
+    - https://circleci.com/docs/building-docker-images/
+  tags: [circleci, ci, containers, privileged]
+target:
+  types: [circleci]
+matchers:
+  - type: structure
+    query: ['**.run', '**.run.command', '**.command']
+    value-regex: '(?i)--privileged|docker\.sock|--cap-add[ =]{1,3}(SYS_ADMIN|ALL)\b|--(pid|net|network|ipc)[ =]{1,3}host\b'
+tests:
+  - file: .circleci/config.yml
+    expect: match
+    content: |
+      version: 2.1
+      jobs:
+        b:
+          machine: true
+          steps:
+            - run: docker run --privileged img
+  - file: .circleci/config.yml
+    expect: no-match
+    content: |
+      version: 2.1
+      jobs:
+        b:
+          machine: true
+          steps:
+            - run: docker run --rm img

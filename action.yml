@@ -1,0 +1,94 @@
+name: Zirh security scan
+description: >
+  Offline, template-driven security scanner for GitHub Actions, containers, Kubernetes,
+  Terraform, AI-agent/MCP configs, supply chain and secrets. Uploads SARIF to code scanning.
+author: atg06
+branding:
+  icon: shield
+  color: red
+inputs:
+  path:
+    description: Path(s) to scan, space separated.
+    default: "."
+  fail-on:
+    description: Fail the step when a finding at or above this severity exists (info|low|medium|high|critical|none).
+    default: high
+  severity:
+    description: Minimum severity to report.
+    default: low
+  sarif-file:
+    description: Where to write the SARIF report.
+    default: zirh.sarif
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning (needs security-events write).
+    default: "true"
+  extra-args:
+    description: Extra arguments for `zirh scan` (e.g. "--baseline .zirh-baseline.json -t github-actions").
+    default: ""
+  diff-base:
+    description: >
+      Git ref to compare against (pull-request mode, OZ-034). Empty (default) = full scan.
+      On pull_request use `${{ github.event.pull_request.base.sha }}` and check out with fetch-depth: 0.
+    default: ""
+  trust-repo:
+    description: >
+      "true" only for repositories you trust (your own branches). With the default "false"
+      the scanned tree cannot change the scan: its .zirh.yml is not read and in-file
+      `zirh-ignore` comments are ignored (--no-repo-config --no-inline-ignore).
+    default: "false"
+  version:
+    description: Zirh version to install from PyPI, or "local" to install this action's own source.
+    default: local
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: "3.12"
+    - name: Install Zirh
+      shell: bash
+      env:
+        ZIRH_VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        if [ "$ZIRH_VERSION" = "local" ]; then
+          python -m pip install --quiet "$ACTION_PATH"
+        else
+          python -m pip install --quiet "zirh-scanner==$ZIRH_VERSION"
+        fi
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SEVERITY: ${{ inputs.severity }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
+        EXTRA_ARGS: ${{ inputs.extra-args }}
+        TRUST_REPO: ${{ inputs.trust-repo }}
+        DIFF_BASE: ${{ inputs.diff-base }}
+      run: |
+        set +e
+        TRUST_ARGS="--no-repo-config --no-inline-ignore"
+        if [ "$TRUST_REPO" = "true" ]; then TRUST_ARGS=""; fi
+        DIFF_ARGS=()
+        if [ -n "$DIFF_BASE" ]; then DIFF_ARGS=(--diff "$DIFF_BASE"); fi
+        # shellcheck disable=SC2086
+        zirh scan $SCAN_PATH $TRUST_ARGS "${DIFF_ARGS[@]}" -s "$SEVERITY" --fail-on "$FAIL_ON" -f sarif -o "$SARIF_FILE" $EXTRA_ARGS
+        code=$?
+        # shellcheck disable=SC2086
+        zirh scan $SCAN_PATH $TRUST_ARGS "${DIFF_ARGS[@]}" -s "$SEVERITY" --fail-on none -f markdown $EXTRA_ARGS >> "$GITHUB_STEP_SUMMARY"
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+    - name: Upload SARIF
+      if: ${{ inputs.upload-sarif == 'true' && always() }}
+      uses: github/codeql-action/upload-sarif@ce28f5bb42b7a9f2c824e633a3f6ee835bab6858 # v3.29.0
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: zirh
+    - name: Enforce fail-on
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        if [ "$CODE" = "1" ]; then echo "::error::Zirh found issues at or above the fail-on severity"; exit 1; fi
+        if [ "$CODE" = "2" ]; then echo "::error::Zirh failed to run"; exit 2; fi

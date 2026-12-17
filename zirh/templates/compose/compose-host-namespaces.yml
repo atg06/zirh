@@ -1,0 +1,33 @@
+id: compose-host-namespaces
+info:
+  name: Compose service shares the host network/PID/IPC namespace
+  severity: medium
+  cwe: CWE-668
+  description: >
+    `network_mode: host`, `pid: host` or `ipc: host` removes namespace isolation: the
+    service can see host processes, bind any host port, or reach services listening only
+    on localhost.
+  remediation: Use bridge networking with published ports; avoid host PID/IPC namespaces.
+  references:
+    - https://docs.docker.com/reference/compose-file/services/#network_mode
+  tags: [docker-compose, containers, isolation]
+target:
+  types: [docker-compose]
+matchers:
+  - type: structure
+    query: ['services.*.network_mode', 'services.*.pid', 'services.*.ipc']
+    equals: [host]
+tests:
+  - file: docker-compose.yml
+    expect: match
+    content: |
+      services:
+        mon:
+          image: example/mon:2
+          pid: host
+  - file: docker-compose.yml
+    expect: no-match
+    content: |
+      services:
+        mon:
+          image: example/mon:2

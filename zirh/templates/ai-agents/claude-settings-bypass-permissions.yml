@@ -1,0 +1,32 @@
+id: claude-settings-bypass-permissions
+info:
+  name: Claude Code configured to skip all permission prompts
+  severity: high
+  cwe: CWE-276
+  description: >
+    `permissions.defaultMode: bypassPermissions` lets Claude Code run every tool —
+    shell commands, file writes, network — without asking. Committed in a project's
+    `.claude/settings.json`, it applies to everyone who opens the repo, so a single
+    prompt injection becomes code execution.
+  remediation: >
+    Use `default`, `acceptEdits` or `plan` mode and an explicit `allow` list. Reserve
+    bypass mode for disposable sandboxes/containers and never commit it.
+  references:
+    - https://code.claude.com/docs/en/settings
+    - https://code.claude.com/docs/en/iam#permission-modes
+  tags: [ai-agent, claude-code, permissions]
+target:
+  types: [claude-settings]
+matchers:
+  - type: structure
+    query: 'permissions.defaultMode'
+    equals: [bypassPermissions]
+tests:
+  - file: .claude/settings.json
+    expect: match
+    content: |
+      {"permissions": {"defaultMode": "bypassPermissions"}}
+  - file: .claude/settings.json
+    expect: no-match
+    content: |
+      {"permissions": {"defaultMode": "acceptEdits", "allow": ["Bash(npm test:*)"]}}

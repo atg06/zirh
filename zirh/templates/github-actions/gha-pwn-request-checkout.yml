@@ -1,0 +1,132 @@
+id: gha-pwn-request-checkout
+info:
+  name: pull_request_target workflow checks out untrusted pull request code
+  severity: critical
+  cwe: CWE-829
+  description: >
+    The workflow runs on `pull_request_target` (base-repo privileges, secrets and a
+    write token) and checks out the pull request's head. Any build, test or install
+    step then executes code from a fork — the classic "pwn request" used in real
+    supply-chain compromises.
+  remediation: >
+    Use the `pull_request` trigger for untrusted code. If privileged follow-up is needed,
+    split into an unprivileged `pull_request` job and a `workflow_run` job that only
+    consumes artifacts as data. Never check out `github.event.pull_request.head.*` under
+    `pull_request_target`.
+  references:
+    - https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+  tags: [github-actions, ci, supply-chain, pwn-request]
+target:
+  types: [github-workflow]
+matchers:
+  - type: group
+    condition: or
+    context: true
+    matchers:
+      - type: structure
+        query: ['on', 'on.*']
+        value-regex: '^pull_request_target$'
+      - type: structure
+        query: 'on.pull_request_target'
+  - type: structure
+    query: ['**.steps.*.with.ref', '**.steps.*.with.repository', '**.steps.*.run']
+    value-regex:
+      - '^[ \t]*\$\{\{[ \t]{0,8}(github[.\[\]\x27" ]{1,8}event[.\[\]\x27" ]{1,8}pull_request[.\[\]\x27" ]{1,8}(head[.\[\]\x27" ]{1,8}(sha|ref|repo[.\[\]\x27" ]{1,8}(full_name|clone_url|git_url|ssh_url|html_url))|merge_commit_sha)|github[.\[\]\x27" ]{1,8}head_ref)[\]\x27" \t]{0,8}\}\}[ \t]*$|^refs/pull/'
+      - '(?m)(git\s+(checkout|switch|worktree\s+add|reset\s+--hard)|gh\s+pr\s+checkout)\b[^\n]{0,300}(refs/pull/|pull_request[.\[\]\x27" ]{1,8}head[.\[\]\x27" ]{1,8}(sha|ref)|head_ref|github[.\[\]\x27" ]{1,8}event[.\[\]\x27" ]{1,8}number|PR_NUMBER|pull_request\.number|\$\{\{)'
+      - '(?m)^[ \t]*gh\s+pr\s+checkout\b'
+tests:
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: pull_request_target
+      permissions: {contents: read}
+      jobs:
+        diff:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with: {persist-credentials: false}
+            - run: git fetch origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+  - file: .github/workflows/ci.yml
+    expect: match
+    line: 9
+    content: |
+      on:
+        pull_request_target:
+          types: [opened, synchronize]
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with: {ref: "${{ github.event.pull_request.head.sha }}"}
+            - run: npm ci && npm test
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: [push, pull_request_target]
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - run: gh pr checkout ${{ github.event.number }}
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: pull_request
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.event.pull_request.head.sha }}
+  - file: .github/workflows/ci.yml
+    expect: match
+    line: 8
+    content: |
+      on: pull_request_target
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.event.pull_request.head['sha'] }}
+            - run: make test
+  - file: .github/workflows/ci.yml
+    expect: match
+    line: 8
+    content: |
+      on: pull_request_target
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                repository: ${{ github.event.pull_request.head.repo.full_name }}
+            - run: make test
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: pull_request_target
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github['event']['pull_request']['head']['ref'] }}
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: pull_request_target
+      jobs:
+        label:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                repository: ${{ github.repository }}
+                ref: ${{ github.event.pull_request.base.sha }}

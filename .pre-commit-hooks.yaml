@@ -1,0 +1,7 @@
+- id: zirh
+  name: zirh security scan
+  description: Scan staged files for CI/CD, container, IaC, AI-agent and secret issues.
+  entry: zirh scan --fail-on high
+  language: python
+  pass_filenames: true
+  types: [text]

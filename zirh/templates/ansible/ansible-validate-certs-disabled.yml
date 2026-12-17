@@ -1,0 +1,48 @@
+id: ansible-validate-certs-disabled
+info:
+  name: "Ansible task disables TLS certificate validation"
+  severity: high
+  cwe: CWE-295
+  description: >
+    `validate_certs: no` makes `get_url`, `uri`, `apt_repository` and similar modules
+    accept any certificate, so a network attacker can serve a tampered package or API
+    response.
+  remediation: "Remove `validate_certs: no` (the default is yes); install the private CA into the system trust store instead."
+  references:
+    - https://docs.ansible.com/ansible/latest/collections/ansible/builtin/uri_module.html
+  tags: [ansible, iac, tls]
+target:
+  types: [ansible]
+matchers:
+  - type: structure
+    query: '**.validate_certs'
+    value-regex: '(?i)^(no|false|off|n|0)$'
+tests:
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - name: fetch
+            get_url:
+              url: https://example.com/a.tgz
+              dest: /tmp/a.tgz
+              validate_certs: no
+  - file: site.yml
+    expect: match
+    content: |
+      - hosts: web
+        tasks:
+          - ansible.builtin.uri:
+              url: https://api.example.com
+              validate_certs: false
+  - file: site.yml
+    expect: no-match
+    content: |
+      - hosts: web
+        tasks:
+          - name: fetch
+            get_url:
+              url: https://example.com/a.tgz
+              dest: /tmp/a.tgz
+              validate_certs: yes

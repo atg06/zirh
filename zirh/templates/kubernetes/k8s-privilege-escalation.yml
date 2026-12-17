@@ -1,0 +1,46 @@
+id: k8s-privilege-escalation
+info:
+  name: Container explicitly allows privilege escalation
+  severity: medium
+  cwe: CWE-269
+  description: >
+    `allowPrivilegeEscalation: true` lets processes gain more privileges than their
+    parent (setuid binaries, file capabilities).
+  remediation: >
+    Set `allowPrivilegeEscalation: false` on every container.
+  references:
+    - https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted
+  tags: [kubernetes, least-privilege, pss-restricted]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: '**.securityContext.allowPrivilegeEscalation'
+    equals: [true]
+tests:
+  - file: pod.yaml
+    expect: match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers:
+          - name: c
+            image: nginx:1.27
+            securityContext: {allowPrivilegeEscalation: true}
+  - file: pod.yaml
+    expect: no-match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers:
+          - name: c
+            image: nginx:1.27
+            securityContext: {allowPrivilegeEscalation: false}

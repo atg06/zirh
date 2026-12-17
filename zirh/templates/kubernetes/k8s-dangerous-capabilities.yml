@@ -1,0 +1,49 @@
+id: k8s-dangerous-capabilities
+info:
+  name: Container adds dangerous Linux capabilities
+  severity: high
+  cwe: CWE-250
+  description: >
+    Adding SYS_ADMIN, SYS_PTRACE, SYS_MODULE, NET_ADMIN, BPF, DAC_READ_SEARCH or ALL
+    provides well-known container escape primitives.
+  remediation: >
+    Use `capabilities: {drop: [ALL]}` and add back only what is strictly required (e.g. NET_BIND_SERVICE).
+  references:
+    - https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline
+  tags: [kubernetes, escape, pss-baseline]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: kind
+    value-regex: '^(Pod|Deployment|DaemonSet|StatefulSet|ReplicaSet|ReplicationController|Job|CronJob|PodTemplate|DeploymentConfig|List)$'
+    context: true
+  - type: structure
+    query: '**.securityContext.capabilities.add.*'
+    value-regex: '^(CAP_)?(SYS_ADMIN|SYS_PTRACE|SYS_MODULE|SYS_RAWIO|NET_ADMIN|BPF|DAC_READ_SEARCH|ALL)$'
+    case-insensitive: true
+tests:
+  - file: pod.yaml
+    expect: match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers:
+          - name: c
+            image: example/x:1
+            securityContext:
+              capabilities: {add: [SYS_ADMIN]}
+  - file: pod.yaml
+    expect: no-match
+    content: |
+      apiVersion: v1
+      kind: Pod
+      metadata: {name: p}
+      spec:
+        containers:
+          - name: c
+            image: example/x:1
+            securityContext:
+              capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}

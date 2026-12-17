@@ -1,0 +1,74 @@
+id: cfn-storage-unencrypted
+info:
+  name: "CloudFormation RDS or EBS storage is not encrypted"
+  severity: medium
+  cwe: CWE-311
+  description: >
+    An RDS instance/cluster or EBS volume with `StorageEncrypted` / `Encrypted` false (or
+    not set at all) keeps data, snapshots and backups in plaintext; lost snapshots and
+    shared accounts expose it.
+  remediation: "Set `StorageEncrypted: true` (RDS) or `Encrypted: true` (EBS) and a customer-managed KmsKeyId where required."
+  references:
+    - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html
+  tags: [cloudformation, aws, iac, encryption]
+target:
+  types: [cloudformation]
+scope: 'Resources.*'
+matchers:
+  - type: structure
+    query: 'Type'
+    equals: ['AWS::RDS::DBInstance', 'AWS::RDS::DBCluster', 'AWS::EC2::Volume']
+    context: true
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: ['Properties.StorageEncrypted', 'Properties.Encrypted']
+        equals: [false]
+      - type: group
+        condition: and
+        matchers:
+          - type: structure
+            query: ['Properties.StorageEncrypted', 'Properties.Encrypted']
+            negative: true
+          - type: structure
+            query: ['Properties.DBClusterIdentifier', 'Properties.SourceDBInstanceIdentifier', 'Properties.SourceDBClusterIdentifier', 'Properties.DBSnapshotIdentifier', 'Properties.DBClusterSnapshotIdentifier', 'Properties.SnapshotIdentifier']
+            negative: true
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Db:
+          Type: AWS::RDS::DBInstance
+          Properties:
+            Engine: mysql
+            DBInstanceClass: db.t3.micro
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Vol:
+          Type: AWS::EC2::Volume
+          Properties:
+            Size: 20
+            AvailabilityZone: us-east-1a
+            Encrypted: false
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Db:
+          Type: AWS::RDS::DBInstance
+          Properties:
+            Engine: mysql
+            StorageEncrypted: !Ref EncryptDb
+        Vol:
+          Type: AWS::EC2::Volume
+          Properties:
+            Size: 20
+            AvailabilityZone: us-east-1a
+            Encrypted: true

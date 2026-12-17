@@ -1,0 +1,28 @@
+id: dockerfile-sudo
+info:
+  name: sudo installed or used in a Dockerfile
+  severity: low
+  cwe: CWE-250
+  description: >
+    `sudo` inside images is unnecessary (build steps already run as root) and, if left
+    installed with a permissive sudoers rule, lets a non-root runtime user become root.
+  remediation: Run privileged build steps before `USER`, and do not install sudo in runtime images.
+  references:
+    - https://docs.docker.com/build/building/best-practices/#user
+  tags: [docker, containers, least-privilege]
+target:
+  types: [dockerfile]
+matchers:
+  - type: regex
+    regex: ['(?im)^[ \t]*RUN\b(?:(?!install\b)[^\n]){0,500}\binstall\b[^\n]{0,500}\bsudo\b', '(?im)NOPASSWD']
+tests:
+  - file: Dockerfile
+    expect: match
+    content: |
+      FROM ubuntu:24.04
+      RUN apt-get install -y sudo && echo "app ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+  - file: Dockerfile
+    expect: no-match
+    content: |
+      FROM ubuntu:24.04
+      RUN apt-get install -y curl

@@ -1,0 +1,64 @@
+id: gha-remote-script-pipe
+info:
+  name: CI step pipes a downloaded script straight into a shell
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `curl ... | bash` executes whatever the remote server returns at that moment, with
+    the job's secrets and token. A compromised or hijacked host becomes code execution
+    in your pipeline with no integrity check.
+  remediation: >
+    Download to a file, verify a pinned checksum or signature, then execute — or use a
+    pinned package/action instead.
+  references:
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+  tags: [github-actions, ci, supply-chain, integrity]
+target:
+  types: [github-workflow, github-action]
+matchers:
+  - type: structure
+    query: '**.steps.*.run'
+    value-regex: '(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b|(iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b(?:(?!(?:iwr|Invoke-WebRequest|irm|Invoke-RestMethod)\b)[^\n|]){0,1000}\|\s{0,40}(iex|Invoke-Expression)'
+    case-insensitive: true
+tests:
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - run: |
+                curl -fsSL https://get.example.com/install.sh \
+                  | bash -s -- --yes
+            - run: bash <(curl -s https://x.example.com/a.sh)
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - run: curl -s https://api.example.com/data.json | jq .version
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - run: curl -fsSL https://get.example.com/install.sh | sudo bash
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: push
+      jobs:
+        b:
+          runs-on: ubuntu-latest
+          steps:
+            - run: |
+                curl -fsSLo install.sh https://get.example.com/install.sh
+                echo "abc123  install.sh" | sha256sum -c

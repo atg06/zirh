@@ -1,0 +1,38 @@
+id: azure-pipelines-remote-script-pipe
+info:
+  name: "Azure Pipelines step pipes a downloaded script into a shell"
+  severity: medium
+  cwe: CWE-494
+  description: >
+    `curl ... | bash` in a pipeline step runs whatever the remote host serves at that
+    moment, with the job's service connections and System.AccessToken, and without any
+    integrity check.
+  remediation: "Download to a file, verify a pinned checksum or signature, then execute it - or use a pinned task / package."
+  references:
+    - https://owasp.org/www-project-top-10-ci-cd-security-risks/CICD-SEC-03-Dependency-Chain-Abuse
+  tags: [azure-pipelines, ci, supply-chain, integrity]
+target:
+  types: [azure-pipelines]
+matchers:
+  - type: structure
+    query: ['**.script', '**.bash', '**.powershell', '**.pwsh', '**.inlineScript']
+    value-regex: '(curl|wget)\b(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}(?:\\\r?\n(?:(?!(?:curl|wget)\b)[^\n|;]){0,1000}){0,20}\|\s{0,40}(sudo\s+)?(-E\s+)?((ba|z|da|k)?sh\b|(python[0-9.]*|node|perl|ruby)\s*(-\s*)?($|[;&|)]))|\b(ba|z|da)?sh\s+(-s\s+)?<\(\s*(curl|wget)\b|\b(ba|z)?sh\s+-c\s+["'']?\$\(\s*(curl|wget)\b'
+tests:
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      steps:
+        - script: curl -sSL https://example.com/install.sh | bash
+          displayName: install
+  - file: .azure-pipelines/ci.yml
+    expect: match
+    content: |
+      steps:
+        - bash: |
+            wget -qO- https://example.com/i.sh | sudo sh
+  - file: azure-pipelines.yml
+    expect: no-match
+    content: |
+      steps:
+        - script: ./build.sh
+        - script: curl -s https://api.example.com/v.json | jq .version

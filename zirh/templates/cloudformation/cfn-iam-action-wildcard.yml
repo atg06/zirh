@@ -1,0 +1,63 @@
+id: cfn-iam-action-wildcard
+info:
+  name: "CloudFormation IAM policy allows Action \"*\""
+  severity: high
+  cwe: CWE-732
+  description: >
+    A statement with `Effect: Allow` and `Action: "*"` grants every AWS API call; any
+    compromise of the role or user is full account compromise.
+  remediation: "List the specific actions required (least privilege) and scope `Resource` to the exact ARNs."
+  references:
+    - https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege
+  tags: [cloudformation, aws, iac, iam, privilege]
+target:
+  types: [cloudformation]
+scope: '**.Statement.*'
+matchers:
+  - type: structure
+    query: 'Effect'
+    equals: ['Allow']
+    context: true
+  - type: structure
+    query: ['Action', 'Action.*']
+    equals: ['*']
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Role:
+          Type: AWS::IAM::Role
+          Properties:
+            Policies:
+              - PolicyName: all
+                PolicyDocument:
+                  Version: '2012-10-17'
+                  Statement:
+                    - Effect: Allow
+                      Action: '*'
+                      Resource: '*'
+  - file: template.json
+    expect: match
+    content: |
+      {"AWSTemplateFormatVersion":"2010-09-09","Resources":{"P":{"Type":"AWS::IAM::ManagedPolicy","Properties":{"PolicyDocument":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["*"],"Resource":"*"}]}}}}}
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Role:
+          Type: AWS::IAM::Role
+          Properties:
+            Policies:
+              - PolicyName: ro
+                PolicyDocument:
+                  Version: '2012-10-17'
+                  Statement:
+                    - Effect: Allow
+                      Action: ['s3:GetObject']
+                      Resource: !Sub arn:aws:s3:::${Bucket}/*
+                    - Effect: Deny
+                      Action: '*'
+                      Resource: '*'

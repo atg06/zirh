@@ -1,0 +1,47 @@
+id: azure-pipelines-unpinned-container-image
+info:
+  name: "Azure Pipelines container image is untagged or uses \"latest\""
+  severity: low
+  cwe: CWE-829
+  description: >
+    A container resource or job container without an immutable tag lets a re-pushed image
+    change what builds your code and handles its secrets.
+  remediation: "Pin the image to a version tag and preferably a digest (`image@sha256:...`)."
+  references:
+    - https://learn.microsoft.com/azure/devops/pipelines/process/container-phases
+  tags: [azure-pipelines, ci, supply-chain, pinning]
+target:
+  types: [azure-pipelines]
+matchers:
+  - type: structure
+    query: ['resources.containers.*.image', '**.container.image']
+    value-regex: '(:latest$|^[^:@$<]+$)'
+    exclude-regex: ['\$\(', '\$\{\{']
+tests:
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      resources:
+        containers:
+          - container: build
+            image: node:latest
+      steps:
+        - script: npm ci
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      jobs:
+        - job: a
+          container:
+            image: ubuntu
+          steps:
+            - script: make
+  - file: azure-pipelines.yml
+    expect: no-match
+    content: |
+      resources:
+        containers:
+          - container: build
+            image: node:22.11.0-bookworm
+      steps:
+        - script: npm ci

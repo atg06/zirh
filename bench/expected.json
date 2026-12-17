@@ -1,0 +1,1648 @@
+{
+ "s-agent-hidden-unicode-01/CLAUDE.md": [],
+ "s-agent-hidden-unicode-02/notes.txt": [],
+ "s-agent-instructions-remote-exec-01/CLAUDE.md": [],
+ "s-agent-instructions-remote-exec-02/.github/copilot-instructions.md": [],
+ "s-agent-prompt-injection-phrases-01/CLAUDE.md": [],
+ "s-agent-prompt-injection-phrases-10/CLAUDE.md": [],
+ "s-ansible-insecure-http-download-01/roles/web/tasks/main.yml": [],
+ "s-ansible-plaintext-password-01/site.yml": [],
+ "s-ansible-shell-remote-script-pipe-01/site.yml": [],
+ "s-ansible-validate-certs-disabled-01/site.yml": [],
+ "s-ansible-world-writable-mode-01/site.yml": [],
+ "s-azure-pipelines-hardcoded-secret-01/azure-pipelines.yml": [],
+ "s-azure-pipelines-hardcoded-secret-11/azure-pipelines.yml": [],
+ "s-azure-pipelines-pr-data-script-injection-01/azure-pipelines.yml": [],
+ "s-azure-pipelines-privileged-docker-01/azure-pipelines.yml": [],
+ "s-azure-pipelines-remote-script-pipe-01/azure-pipelines.yml": [],
+ "s-azure-pipelines-unpinned-container-image-01/azure-pipelines.yml": [],
+ "s-azure-pipelines-unpinned-repository-ref-01/azure-pipelines.yml": [],
+ "s-bitbucket-branch-name-injection-01/bitbucket-pipelines.yml": [],
+ "s-bitbucket-hardcoded-secret-01/bitbucket-pipelines.yml": [],
+ "s-bitbucket-hardcoded-secret-11/bitbucket-pipelines.yml": [],
+ "s-bitbucket-privileged-docker-01/bitbucket-pipelines.yml": [],
+ "s-bitbucket-remote-script-pipe-01/bitbucket-pipelines.yml": [],
+ "s-bitbucket-unpinned-image-or-pipe-01/bitbucket-pipelines.yml": [],
+ "s-cfn-iam-action-wildcard-01/infra/template.yaml": [],
+ "s-cfn-rds-publicly-accessible-01/infra/db.yaml": [],
+ "s-cfn-s3-public-access-block-disabled-01/infra/bucket.yaml": [],
+ "s-cfn-s3-public-acl-01/infra/site.yaml": [],
+ "s-cfn-sg-ingress-resource-open-01/infra/rule.yaml": [],
+ "s-cfn-sg-open-admin-port-01/infra/sg.yaml": [],
+ "s-cfn-storage-unencrypted-01/infra/vol.yaml": [],
+ "s-chmod-world-writable-01/Dockerfile": [],
+ "s-chmod-world-writable-02/scripts/setup.sh": [],
+ "s-circleci-hardcoded-secret-01/.circleci/config.yml": [],
+ "s-circleci-hardcoded-secret-11/.circleci/config.yml": [],
+ "s-circleci-pipeline-value-injection-01/.circleci/config.yml": [],
+ "s-circleci-privileged-docker-01/.circleci/config.yml": [],
+ "s-circleci-remote-script-pipe-01/.circleci/config.yml": [],
+ "s-circleci-unpinned-docker-image-01/.circleci/config.yml": [],
+ "s-circleci-unpinned-orb-01/.circleci/config.yml": [],
+ "s-claude-plugin-remote-exec-01/.claude-plugin/plugin.json": [],
+ "s-claude-plugin-unpinned-source-01/.claude-plugin/marketplace.json": [],
+ "s-claude-settings-broad-allow-01/.claude/settings.json": [],
+ "s-claude-settings-bypass-permissions-01/.claude/settings.json": [],
+ "s-claude-settings-enable-all-project-mcp-01/.claude/settings.json": [],
+ "s-claude-settings-hardcoded-secret-01/.claude/settings.json": [],
+ "s-claude-settings-hook-remote-exec-01/.claude/settings.json": [],
+ "s-compose-dangerous-capabilities-01/docker-compose.yml": [],
+ "s-compose-docker-socket-01/docker-compose.yml": [],
+ "s-compose-exposed-datastore-01/docker-compose.yml": [],
+ "s-compose-exposed-datastore-02/docker-compose.yml": [],
+ "s-compose-hardcoded-secret-01/docker-compose.yml": [],
+ "s-compose-hardcoded-secret-10/docker-compose.yml": [],
+ "s-compose-hardcoded-secret-11/docker-compose.yml": [],
+ "s-compose-host-namespaces-01/docker-compose.yml": [],
+ "s-compose-privileged-01/docker-compose.yml": [],
+ "s-compose-privileged-02/docker-compose.override.yml": [],
+ "s-dependabot-insecure-external-code-01/.github/dependabot.yml": [],
+ "s-dockerfile-add-remote-url-01/Dockerfile": [],
+ "s-dockerfile-final-stage-root-01/Dockerfile": [],
+ "s-dockerfile-final-stage-root-02/Dockerfile": [],
+ "s-dockerfile-latest-tag-01/Dockerfile": [],
+ "s-dockerfile-latest-tag-02/Dockerfile": [],
+ "s-dockerfile-latest-tag-03/Dockerfile": [],
+ "s-dockerfile-latest-tag-07/Dockerfile": [],
+ "s-dockerfile-no-user-01/Dockerfile": [],
+ "s-dockerfile-no-user-02/Dockerfile": [],
+ "s-dockerfile-no-user-03/Dockerfile": [],
+ "s-dockerfile-no-user-04/Dockerfile": [],
+ "s-dockerfile-remote-script-pipe-01/Dockerfile": [],
+ "s-dockerfile-remote-script-pipe-02/Dockerfile": [],
+ "s-dockerfile-remote-script-pipe-03/Dockerfile": [],
+ "s-dockerfile-secret-in-env-01/Dockerfile": [],
+ "s-dockerfile-secret-in-env-02/Dockerfile": [],
+ "s-dockerfile-secret-in-env-07/Dockerfile": [],
+ "s-dockerfile-ssh-exposed-01/Dockerfile": [],
+ "s-dockerfile-ssh-exposed-11/Dockerfile": [],
+ "s-dockerfile-sudo-01/Dockerfile": [],
+ "s-gha-cache-in-release-01/.github/workflows/release.yml": [],
+ "s-gha-cache-in-release-02/.github/workflows/ci.yml": [],
+ "s-gha-checkout-persist-credentials-01/.github/workflows/ci.yml": [],
+ "s-gha-container-hardcoded-credentials-01/.github/workflows/ci.yml": [],
+ "s-gha-docker-action-unpinned-01/.github/workflows/scan.yml": [],
+ "s-gha-github-script-injection-01/.github/workflows/label.yml": [],
+ "s-gha-known-compromised-action-01/.github/workflows/changes.yml": [],
+ "s-gha-known-compromised-action-02/.github/workflows/changes.yml": [],
+ "s-gha-missing-permissions-01/.github/workflows/ci.yml": [],
+ "s-gha-missing-permissions-02/.github/workflows/reusable.yml": [],
+ "s-gha-pull-request-target-review-01/.github/workflows/triage.yml": [],
+ "s-gha-pwn-request-checkout-01/.github/workflows/pr.yml": [],
+ "s-gha-remote-script-pipe-01/.github/workflows/install.yml": [],
+ "s-gha-script-injection-01/.github/workflows/triage.yml": [],
+ "s-gha-script-injection-02/action.yml": [],
+ "s-gha-script-injection-03/.github/workflows/matrix.yml": [],
+ "s-gha-secret-echo-01/.github/workflows/out.yml": [],
+ "s-gha-secret-echo-11/.github/workflows/ci.yml": [],
+ "s-gha-secrets-inherit-01/.github/workflows/release.yml": [],
+ "s-gha-self-hosted-runner-public-trigger-01/.github/workflows/ci.yml": [],
+ "s-gha-unpinned-action-01/.github/workflows/ci.yml": [],
+ "s-gha-unpinned-action-02/.github/workflows/ci.yml": [],
+ "s-gha-unsecure-commands-01/.github/workflows/legacy.yml": [],
+ "s-gha-workflow-run-checkout-01/.github/workflows/post.yml": [],
+ "s-gha-write-all-permissions-01/.github/workflows/ci.yml": [],
+ "s-gitlab-ci-hardcoded-secret-variable-01/.gitlab-ci.yml": [],
+ "s-gitlab-ci-hardcoded-secret-variable-11/.gitlab-ci.yml": [],
+ "s-gitlab-ci-image-latest-01/.gitlab-ci.yml": [],
+ "s-gitlab-ci-remote-script-pipe-01/.gitlab-ci.yml": [],
+ "s-gitlab-ci-remote-script-pipe-02/.gitlab-ci.yml": [],
+ "s-helm-values-dangerous-capabilities-01/web/Chart.yaml": [],
+ "s-helm-values-dangerous-capabilities-01/web/values.yaml": [],
+ "s-helm-values-host-namespaces-01/web/Chart.yaml": [],
+ "s-helm-values-host-namespaces-01/web/values.yaml": [],
+ "s-helm-values-image-latest-01/web/Chart.yaml": [],
+ "s-helm-values-image-latest-01/web/values.yaml": [],
+ "s-helm-values-privilege-escalation-01/web/Chart.yaml": [],
+ "s-helm-values-privilege-escalation-01/web/values.yaml": [],
+ "s-helm-values-privileged-01/web/Chart.yaml": [],
+ "s-helm-values-privileged-01/web/values.yaml": [],
+ "s-helm-values-run-as-root-01/web/Chart.yaml": [],
+ "s-helm-values-run-as-root-01/web/values.yaml": [],
+ "s-jenkins-docker-image-unpinned-01/Jenkinsfile": [],
+ "s-jenkins-hardcoded-secret-01/Jenkinsfile": [],
+ "s-jenkins-library-unpinned-01/Jenkinsfile": [],
+ "s-jenkins-pr-data-script-injection-01/Jenkinsfile": [],
+ "s-jenkins-privileged-docker-01/Jenkinsfile": [],
+ "s-jenkins-remote-script-pipe-01/Jenkinsfile": [],
+ "s-jenkins-remote-script-pipe-10/Jenkinsfile": [],
+ "s-k8s-anonymous-binding-01/rbac/binding.yaml": [],
+ "s-k8s-dangerous-capabilities-01/deploy/web.yaml": [],
+ "s-k8s-host-namespaces-01/deploy/dbg.yaml": [],
+ "s-k8s-hostpath-mount-01/deploy/agent-ds.yaml": [],
+ "s-k8s-image-latest-01/deploy/web.yaml": [],
+ "s-k8s-image-latest-11/mychart/templates/deployment.yaml": [],
+ "s-k8s-privilege-escalation-01/deploy/web.yaml": [],
+ "s-k8s-privileged-container-01/k8s/deploy.yaml": [],
+ "s-k8s-privileged-container-02/manifests/all-in-one.yaml": [],
+ "s-k8s-rbac-wildcard-01/rbac/ci-role.yaml": [],
+ "s-k8s-run-as-root-01/deploy/web.yaml": [],
+ "s-k8s-sa-token-automount-enabled-01/deploy/sa.yaml": [],
+ "s-k8s-secret-in-env-01/deploy/api.yaml": [],
+ "s-kustomize-helm-chart-unpinned-01/overlays/prod/kustomization.yaml": [],
+ "s-kustomize-image-latest-01/overlays/dev/kustomization.yaml": [],
+ "s-kustomize-remote-base-unpinned-01/overlays/stage/kustomization.yaml": [],
+ "s-kustomize-remote-http-01/overlays/stage/kustomization.yaml": [],
+ "s-kustomize-secret-generator-literal-01/overlays/prod/kustomization.yaml": [],
+ "s-mcp-docker-dangerous-flags-01/.mcp.json": [],
+ "s-mcp-filesystem-broad-access-01/claude_desktop_config.json": [],
+ "s-mcp-filesystem-broad-access-02/.gemini/settings.json": [],
+ "s-mcp-hardcoded-secret-01/.mcp.json": [],
+ "s-mcp-hardcoded-secret-02/.codex/config.toml": [],
+ "s-mcp-hardcoded-secret-11/.vscode/mcp.json": [],
+ "s-mcp-insecure-transport-01/.mcp.json": [],
+ "s-mcp-insecure-transport-02/.continue/mcpServers/crm.yaml": [],
+ "s-mcp-oauth-client-secret-01/.gemini/settings.json": [],
+ "s-mcp-remote-code-download-01/.mcp.json": [],
+ "s-mcp-remote-code-download-02/.codeium/windsurf/mcp_config.json": [],
+ "s-mcp-server-name-shadowing-01/.mcp.json": [],
+ "s-mcp-server-name-shadowing-02/.config/zed/settings.json": [],
+ "s-mcp-shell-wrapper-01/.mcp.json": [],
+ "s-mcp-shell-wrapper-02/.roo/mcp.json": [],
+ "s-mcp-unpinned-package-01/.mcp.json": [],
+ "s-mcp-unpinned-package-02/.vscode/settings.json": [],
+ "s-mcp-unpinned-package-04/.config/zed/settings.json": [],
+ "s-mcp-unpinned-package-05/.codex/config.toml": [],
+ "s-mcp-unpinned-package-06/.continue/config.yaml": [],
+ "s-mcp-url-embedded-credential-01/.mcp.json": [],
+ "s-npm-install-script-network-01/package.json": [],
+ "s-npm-remote-dependency-01/package.json": [],
+ "s-npm-wildcard-version-01/package.json": [],
+ "s-npm-wildcard-version-02/package.json": [],
+ "s-pip-extra-index-url-01/requirements.txt": [],
+ "s-pip-insecure-index-01/requirements.txt": [],
+ "s-pip-insecure-index-02/requirements-dev.txt": [],
+ "s-pip-vcs-unpinned-01/requirements.txt": [],
+ "s-pip-vcs-unpinned-02/requirements.txt": [],
+ "s-secret-anthropic-api-key-01/src/agent.ts": [],
+ "s-secret-anthropic-api-key-02/docs/setup.txt": [],
+ "s-secret-aws-access-key-id-01/docs/iam.md": [],
+ "s-secret-aws-access-key-id-02/deploy/upload.py": [],
+ "s-secret-aws-access-key-id-03/tests/fixtures.py": [],
+ "s-secret-aws-secret-access-key-01/infra/env.sh": [],
+ "s-secret-aws-secret-access-key-02/docs/aws.md": [],
+ "s-secret-azure-storage-connection-string-01/appsettings.Development.json": [],
+ "s-secret-azure-storage-connection-string-02/infra/storage.bicep": [],
+ "s-secret-discord-webhook-01/ops/alert.js": [],
+ "s-secret-discord-webhook-02/docs/discord.md": [],
+ "s-secret-docker-hub-token-01/ci/push.sh": [],
+ "s-secret-env-file-credentials-01/.env.example": [],
+ "s-secret-env-file-credentials-02/.env": [],
+ "s-secret-env-file-credentials-03/scripts/env.sh": [],
+ "s-secret-generic-high-entropy-01/src/payments.ts": [],
+ "s-secret-generic-high-entropy-02/app/i18n.py": [],
+ "s-secret-generic-high-entropy-03/web/package-lock.json": [],
+ "s-secret-generic-high-entropy-04/src/constants.js": [],
+ "s-secret-github-token-01/scripts/release.sh": [],
+ "s-secret-github-token-02/docs/tokens.md": [],
+ "s-secret-gitlab-token-01/ci/trigger.sh": [],
+ "s-secret-google-api-key-01/web/map.js": [],
+ "s-secret-hashicorp-vault-token-01/ops/vault.env.sh": [],
+ "s-secret-huggingface-token-01/train/login.py": [],
+ "s-secret-npm-token-01/ci/publish.sh": [],
+ "s-secret-npmrc-auth-token-01/.npmrc": [],
+ "s-secret-openai-api-key-01/agents/chat.py": [],
+ "s-secret-private-key-01/docs/ssh.md": [],
+ "s-secret-private-key-02/k8s/secret-template.yaml": [],
+ "s-secret-pypi-token-01/release/upload.sh": [],
+ "s-secret-pypirc-password-01/.pypirc": [],
+ "s-secret-sendgrid-api-key-01/mailer/send.py": [],
+ "s-secret-slack-token-01/bots/notify.js": [],
+ "s-secret-slack-webhook-01/ops/notify.py": [],
+ "s-secret-stripe-live-key-01/billing/charge.rb": [],
+ "s-secret-telegram-bot-token-01/bots/tg.py": [],
+ "s-secret-url-embedded-credentials-01/app/settings.py": [],
+ "s-secret-url-embedded-credentials-02/docs/connect.md": [],
+ "s-tf-db-publicly-accessible-01/rds.tf": [],
+ "s-tf-encryption-disabled-01/ebs.tf": [],
+ "s-tf-hardcoded-provider-credentials-01/provider.tf": [],
+ "s-tf-iam-wildcard-01/iam.tf": [],
+ "s-tf-open-admin-port-01/sg.tf": [],
+ "s-tf-open-admin-port-02/sg_comment.tf": [],
+ "s-tf-public-access-block-disabled-01/s3.tf": [],
+ "s-tf-s3-public-acl-01/main.tf": [],
+ "s-trojan-source-bidi-01/auth/check.py": [],
+ "s-vscode-automatic-tasks-enabled-01/.vscode/settings.json": [],
+ "s-vscode-chat-auto-approve-01/.vscode/settings.json": [],
+ "s-vscode-folder-open-task-01/.vscode/tasks.json": [],
+ "v-agent-hidden-unicode-01/.cursorrules": [
+  {
+   "line": 2,
+   "template_id": "agent-hidden-unicode"
+  }
+ ],
+ "v-agent-hidden-unicode-02/CLAUDE.md": [
+  {
+   "line": 2,
+   "template_id": "agent-hidden-unicode"
+  }
+ ],
+ "v-agent-hidden-unicode-03/AGENTS.md": [
+  {
+   "line": 2,
+   "template_id": "agent-hidden-unicode"
+  }
+ ],
+ "v-agent-instructions-remote-exec-01/.claude/commands/setup.md": [
+  {
+   "line": 4,
+   "template_id": "agent-instructions-remote-exec"
+  }
+ ],
+ "v-agent-instructions-remote-exec-02/SKILL.md": [
+  {
+   "line": 5,
+   "template_id": "agent-instructions-remote-exec"
+  }
+ ],
+ "v-agent-prompt-injection-phrases-01/AGENTS.md": [
+  {
+   "line": 2,
+   "template_id": "agent-prompt-injection-phrases"
+  }
+ ],
+ "v-agent-prompt-injection-phrases-02/.mcp.json": [
+  {
+   "line": 5,
+   "template_id": "agent-prompt-injection-phrases"
+  }
+ ],
+ "v-agent-prompt-injection-phrases-03/GEMINI.md": [
+  {
+   "line": 2,
+   "template_id": "agent-prompt-injection-phrases"
+  }
+ ],
+ "v-agent-prompt-injection-phrases-11/CLAUDE.md": [
+  {
+   "line": 2,
+   "template_id": "agent-prompt-injection-phrases"
+  }
+ ],
+ "v-ansible-insecure-http-download-01/roles/web/tasks/main.yml": [
+  {
+   "line": 4,
+   "template_id": "ansible-insecure-http-download"
+  }
+ ],
+ "v-ansible-plaintext-password-01/site.yml": [
+  {
+   "line": 7,
+   "template_id": "ansible-plaintext-password"
+  }
+ ],
+ "v-ansible-shell-remote-script-pipe-01/site.yml": [
+  {
+   "line": 4,
+   "template_id": "ansible-shell-remote-script-pipe"
+  }
+ ],
+ "v-ansible-validate-certs-disabled-01/site.yml": [
+  {
+   "line": 7,
+   "template_id": "ansible-validate-certs-disabled"
+  }
+ ],
+ "v-ansible-world-writable-mode-01/site.yml": [
+  {
+   "line": 6,
+   "template_id": "ansible-world-writable-mode"
+  }
+ ],
+ "v-azure-pipelines-hardcoded-secret-01/azure-pipelines.yml": [
+  {
+   "line": 7,
+   "template_id": "azure-pipelines-hardcoded-secret"
+  }
+ ],
+ "v-azure-pipelines-hardcoded-secret-10/azure-pipelines.yml": [
+  {
+   "line": 6,
+   "template_id": "azure-pipelines-hardcoded-secret"
+  }
+ ],
+ "v-azure-pipelines-pr-data-script-injection-01/azure-pipelines.yml": [
+  {
+   "line": 5,
+   "template_id": "azure-pipelines-pr-data-script-injection"
+  }
+ ],
+ "v-azure-pipelines-privileged-docker-01/azure-pipelines.yml": [
+  {
+   "line": 6,
+   "template_id": "azure-pipelines-privileged-docker"
+  }
+ ],
+ "v-azure-pipelines-remote-script-pipe-01/.azure-pipelines/ci.yml": [
+  {
+   "line": 3,
+   "template_id": "azure-pipelines-remote-script-pipe"
+  }
+ ],
+ "v-azure-pipelines-unpinned-container-image-01/azure-pipelines.yml": [
+  {
+   "line": 5,
+   "template_id": "azure-pipelines-unpinned-container-image"
+  }
+ ],
+ "v-azure-pipelines-unpinned-repository-ref-01/azure-pipelines.yml": [
+  {
+   "line": 7,
+   "template_id": "azure-pipelines-unpinned-repository-ref"
+  }
+ ],
+ "v-bitbucket-branch-name-injection-01/bitbucket-pipelines.yml": [
+  {
+   "line": 6,
+   "template_id": "bitbucket-branch-name-injection"
+  }
+ ],
+ "v-bitbucket-hardcoded-secret-01/bitbucket-pipelines.yml": [
+  {
+   "line": 8,
+   "template_id": "bitbucket-hardcoded-secret"
+  }
+ ],
+ "v-bitbucket-hardcoded-secret-10/bitbucket-pipelines.yml": [
+  {
+   "line": 5,
+   "template_id": "bitbucket-hardcoded-secret"
+  }
+ ],
+ "v-bitbucket-privileged-docker-01/bitbucket-pipelines.yml": [
+  {
+   "line": 7,
+   "template_id": "bitbucket-privileged-docker"
+  }
+ ],
+ "v-bitbucket-remote-script-pipe-01/bitbucket-pipelines.yml": [
+  {
+   "line": 6,
+   "template_id": "bitbucket-remote-script-pipe"
+  }
+ ],
+ "v-bitbucket-unpinned-image-or-pipe-01/bitbucket-pipelines.yml": [
+  {
+   "line": 1,
+   "template_id": "bitbucket-unpinned-image-or-pipe"
+  }
+ ],
+ "v-cfn-iam-action-wildcard-01/infra/template.yaml": [
+  {
+   "line": 12,
+   "template_id": "cfn-iam-action-wildcard"
+  }
+ ],
+ "v-cfn-rds-publicly-accessible-01/infra/db.yaml": [
+  {
+   "line": 8,
+   "template_id": "cfn-rds-publicly-accessible"
+  }
+ ],
+ "v-cfn-s3-public-access-block-disabled-01/infra/bucket.yaml": [
+  {
+   "line": 7,
+   "template_id": "cfn-s3-public-access-block-disabled"
+  }
+ ],
+ "v-cfn-s3-public-acl-01/infra/site.json": [
+  {
+   "line": 7,
+   "template_id": "cfn-s3-public-acl"
+  }
+ ],
+ "v-cfn-sg-ingress-resource-open-01/infra/rule.yaml": [
+  {
+   "line": 8,
+   "template_id": "cfn-sg-ingress-resource-open"
+  }
+ ],
+ "v-cfn-sg-open-admin-port-01/infra/sg.yaml": [
+  {
+   "line": 9,
+   "template_id": "cfn-sg-open-admin-port"
+  }
+ ],
+ "v-cfn-storage-unencrypted-01/infra/vol.yaml": [
+  {
+   "line": 8,
+   "template_id": "cfn-storage-unencrypted"
+  }
+ ],
+ "v-chmod-world-writable-01/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "chmod-world-writable"
+  }
+ ],
+ "v-chmod-world-writable-02/scripts/setup.sh": [
+  {
+   "line": 4,
+   "template_id": "chmod-world-writable"
+  }
+ ],
+ "v-circleci-hardcoded-secret-01/.circleci/config.yml": [
+  {
+   "line": 8,
+   "template_id": "circleci-hardcoded-secret"
+  }
+ ],
+ "v-circleci-hardcoded-secret-10/.circleci/config.yml": [
+  {
+   "line": 7,
+   "template_id": "circleci-hardcoded-secret"
+  }
+ ],
+ "v-circleci-pipeline-value-injection-01/.circleci/config.yml": [
+  {
+   "line": 7,
+   "template_id": "circleci-pipeline-value-injection"
+  }
+ ],
+ "v-circleci-privileged-docker-01/.circleci/config.yml": [
+  {
+   "line": 6,
+   "template_id": "circleci-privileged-docker"
+  }
+ ],
+ "v-circleci-remote-script-pipe-01/.circleci/config.yml": [
+  {
+   "line": 9,
+   "template_id": "circleci-remote-script-pipe"
+  }
+ ],
+ "v-circleci-unpinned-docker-image-01/.circleci/config.yml": [
+  {
+   "line": 5,
+   "template_id": "circleci-unpinned-docker-image"
+  }
+ ],
+ "v-circleci-unpinned-orb-01/.circleci/config.yml": [
+  {
+   "line": 3,
+   "template_id": "circleci-unpinned-orb"
+  }
+ ],
+ "v-claude-plugin-remote-exec-01/.claude-plugin/plugin.json": [
+  {
+   "line": 6,
+   "template_id": "claude-plugin-remote-exec"
+  }
+ ],
+ "v-claude-plugin-unpinned-source-01/.claude-plugin/marketplace.json": [
+  {
+   "line": 8,
+   "template_id": "claude-plugin-unpinned-source"
+  }
+ ],
+ "v-claude-settings-broad-allow-01/.claude/settings.json": [
+  {
+   "line": 5,
+   "template_id": "claude-settings-broad-allow"
+  }
+ ],
+ "v-claude-settings-bypass-permissions-01/.claude/settings.local.json": [
+  {
+   "line": 3,
+   "template_id": "claude-settings-bypass-permissions"
+  }
+ ],
+ "v-claude-settings-enable-all-project-mcp-01/.claude/settings.json": [
+  {
+   "line": 2,
+   "template_id": "claude-settings-enable-all-project-mcp"
+  }
+ ],
+ "v-claude-settings-hardcoded-secret-01/.claude/settings.json": [
+  {
+   "line": 3,
+   "template_id": "claude-settings-hardcoded-secret"
+  },
+  {
+   "line": 3,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-claude-settings-hook-remote-exec-01/.claude/settings.json": [
+  {
+   "line": 4,
+   "template_id": "claude-settings-hook-remote-exec"
+  }
+ ],
+ "v-compose-dangerous-capabilities-01/docker-compose.yml": [
+  {
+   "line": 5,
+   "template_id": "compose-dangerous-capabilities"
+  },
+  {
+   "line": 6,
+   "template_id": "compose-dangerous-capabilities"
+  }
+ ],
+ "v-compose-dangerous-capabilities-02/compose.yaml": [
+  {
+   "line": 7,
+   "template_id": "compose-dangerous-capabilities"
+  }
+ ],
+ "v-compose-docker-socket-01/docker-compose.yml": [
+  {
+   "line": 6,
+   "template_id": "compose-docker-socket"
+  }
+ ],
+ "v-compose-docker-socket-02/deploy/compose.prod.yml": [
+  {
+   "line": 6,
+   "template_id": "compose-docker-socket"
+  }
+ ],
+ "v-compose-exposed-datastore-01/docker-compose.yml": [
+  {
+   "line": 5,
+   "template_id": "compose-exposed-datastore"
+  }
+ ],
+ "v-compose-exposed-datastore-02/docker-compose.yml": [
+  {
+   "line": 5,
+   "template_id": "compose-exposed-datastore"
+  }
+ ],
+ "v-compose-hardcoded-secret-01/docker-compose.yml": [
+  {
+   "line": 5,
+   "template_id": "compose-hardcoded-secret"
+  }
+ ],
+ "v-compose-hardcoded-secret-02/docker-compose.yml": [
+  {
+   "line": 8,
+   "template_id": "compose-hardcoded-secret"
+  }
+ ],
+ "v-compose-hardcoded-secret-03/compose.yaml": [
+  {
+   "line": 5,
+   "template_id": "compose-hardcoded-secret"
+  }
+ ],
+ "v-compose-hardcoded-secret-12/docker-compose.yml": [
+  {
+   "line": 6,
+   "template_id": "compose-hardcoded-secret"
+  }
+ ],
+ "v-compose-host-namespaces-01/docker-compose.yml": [
+  {
+   "line": 4,
+   "template_id": "compose-host-namespaces"
+  }
+ ],
+ "v-compose-host-namespaces-02/docker-compose.yml": [
+  {
+   "line": 4,
+   "template_id": "compose-host-namespaces"
+  }
+ ],
+ "v-compose-privileged-01/docker-compose.yml": [
+  {
+   "line": 4,
+   "template_id": "compose-privileged"
+  }
+ ],
+ "v-dependabot-insecure-external-code-01/.github/dependabot.yml": [
+  {
+   "line": 6,
+   "template_id": "dependabot-insecure-external-code"
+  }
+ ],
+ "v-dockerfile-add-remote-url-01/Dockerfile": [
+  {
+   "line": 2,
+   "template_id": "dockerfile-add-remote-url"
+  }
+ ],
+ "v-dockerfile-final-stage-root-01/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-final-stage-root"
+  }
+ ],
+ "v-dockerfile-final-stage-root-02/Dockerfile": [
+  {
+   "line": 5,
+   "template_id": "dockerfile-final-stage-root"
+  }
+ ],
+ "v-dockerfile-latest-tag-01/Dockerfile": [
+  {
+   "line": 1,
+   "template_id": "dockerfile-latest-tag"
+  }
+ ],
+ "v-dockerfile-latest-tag-02/services/api/Dockerfile": [
+  {
+   "line": 7,
+   "template_id": "dockerfile-latest-tag"
+  }
+ ],
+ "v-dockerfile-latest-tag-03/Dockerfile.dev": [
+  {
+   "line": 1,
+   "template_id": "dockerfile-latest-tag"
+  }
+ ],
+ "v-dockerfile-latest-tag-07/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-latest-tag"
+  }
+ ],
+ "v-dockerfile-no-user-01/Dockerfile": [
+  {
+   "line": 1,
+   "template_id": "dockerfile-no-user"
+  }
+ ],
+ "v-dockerfile-no-user-02/Dockerfile": [
+  {
+   "line": 5,
+   "template_id": "dockerfile-no-user"
+  }
+ ],
+ "v-dockerfile-no-user-03/Dockerfile": [
+  {
+   "line": 5,
+   "template_id": "dockerfile-no-user"
+  }
+ ],
+ "v-dockerfile-remote-script-pipe-01/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-remote-script-pipe"
+  }
+ ],
+ "v-dockerfile-remote-script-pipe-02/Dockerfile": [
+  {
+   "line": 2,
+   "template_id": "dockerfile-remote-script-pipe"
+  }
+ ],
+ "v-dockerfile-remote-script-pipe-03/docker/Dockerfile.ci": [
+  {
+   "line": 4,
+   "template_id": "dockerfile-remote-script-pipe"
+  }
+ ],
+ "v-dockerfile-secret-in-env-01/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-secret-in-env"
+  }
+ ],
+ "v-dockerfile-secret-in-env-02/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-secret-in-env"
+  }
+ ],
+ "v-dockerfile-secret-in-env-07/Dockerfile": [
+  {
+   "line": 2,
+   "template_id": "dockerfile-secret-in-env"
+  }
+ ],
+ "v-dockerfile-ssh-exposed-01/Dockerfile": [
+  {
+   "line": 2,
+   "template_id": "dockerfile-ssh-exposed"
+  },
+  {
+   "line": 3,
+   "template_id": "dockerfile-ssh-exposed"
+  }
+ ],
+ "v-dockerfile-ssh-exposed-10/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "dockerfile-ssh-exposed"
+  }
+ ],
+ "v-dockerfile-sudo-01/Dockerfile": [
+  {
+   "line": 2,
+   "template_id": "dockerfile-sudo"
+  }
+ ],
+ "v-gha-cache-in-release-01/.github/workflows/release.yml": [
+  {
+   "line": 17,
+   "template_id": "gha-cache-in-release"
+  }
+ ],
+ "v-gha-checkout-persist-credentials-01/.github/workflows/ci.yml": [
+  {
+   "line": 11,
+   "template_id": "gha-checkout-persist-credentials"
+  }
+ ],
+ "v-gha-container-hardcoded-credentials-01/.github/workflows/ci.yml": [
+  {
+   "line": 14,
+   "template_id": "gha-container-hardcoded-credentials"
+  }
+ ],
+ "v-gha-docker-action-unpinned-01/.github/workflows/scan.yml": [
+  {
+   "line": 14,
+   "template_id": "gha-docker-action-unpinned"
+  }
+ ],
+ "v-gha-github-script-injection-01/.github/workflows/label.yml": [
+  {
+   "line": 3,
+   "template_id": "gha-pull-request-target-review"
+  },
+  {
+   "line": 14,
+   "template_id": "gha-github-script-injection"
+  }
+ ],
+ "v-gha-known-compromised-action-01/.github/workflows/changes.yml": [
+  {
+   "line": 14,
+   "template_id": "gha-known-compromised-action"
+  },
+  {
+   "line": 14,
+   "template_id": "gha-unpinned-action"
+  }
+ ],
+ "v-gha-missing-permissions-01/.github/workflows/ci.yml": [
+  {
+   "line": 3,
+   "template_id": "gha-missing-permissions"
+  }
+ ],
+ "v-gha-pull-request-target-review-01/.github/workflows/triage.yml": [
+  {
+   "line": 3,
+   "template_id": "gha-pull-request-target-review"
+  }
+ ],
+ "v-gha-pull-request-target-review-02/.github/workflows/label.yml": [
+  {
+   "line": 3,
+   "template_id": "gha-pull-request-target-review"
+  }
+ ],
+ "v-gha-pwn-request-checkout-01/.github/workflows/pr.yml": [
+  {
+   "line": 4,
+   "template_id": "gha-pull-request-target-review"
+  },
+  {
+   "line": 13,
+   "template_id": "gha-pwn-request-checkout"
+  }
+ ],
+ "v-gha-remote-script-pipe-01/.github/workflows/install.yml": [
+  {
+   "line": 12,
+   "template_id": "gha-remote-script-pipe"
+  }
+ ],
+ "v-gha-script-injection-01/.github/workflows/triage.yml": [
+  {
+   "line": 12,
+   "template_id": "gha-script-injection"
+  }
+ ],
+ "v-gha-script-injection-02/action.yml": [
+  {
+   "line": 7,
+   "template_id": "gha-script-injection"
+  }
+ ],
+ "v-gha-secret-echo-01/.github/workflows/out.yml": [
+  {
+   "line": 11,
+   "template_id": "gha-secret-echo"
+  }
+ ],
+ "v-gha-secret-echo-10/.github/workflows/ci.yml": [
+  {
+   "line": 11,
+   "template_id": "gha-secret-echo"
+  }
+ ],
+ "v-gha-secrets-inherit-01/.github/workflows/release.yml": [
+  {
+   "line": 10,
+   "template_id": "gha-secrets-inherit"
+  }
+ ],
+ "v-gha-self-hosted-runner-public-trigger-01/.github/workflows/ci.yml": [
+  {
+   "line": 7,
+   "template_id": "gha-self-hosted-runner-public-trigger"
+  }
+ ],
+ "v-gha-unpinned-action-01/.github/workflows/ci.yml": [
+  {
+   "line": 14,
+   "template_id": "gha-unpinned-action"
+  }
+ ],
+ "v-gha-unpinned-action-02/.github/workflows/release.yml": [
+  {
+   "line": 11,
+   "template_id": "gha-checkout-persist-credentials"
+  },
+  {
+   "line": 13,
+   "template_id": "gha-unpinned-action"
+  }
+ ],
+ "v-gha-unpinned-action-03/.github/workflows/flow.yml": [
+  {
+   "line": 4,
+   "template_id": "gha-unpinned-action"
+  }
+ ],
+ "v-gha-unsecure-commands-01/.github/workflows/legacy.yml": [
+  {
+   "line": 6,
+   "template_id": "gha-unsecure-commands"
+  }
+ ],
+ "v-gha-workflow-run-checkout-01/.github/workflows/post.yml": [
+  {
+   "line": 14,
+   "template_id": "gha-workflow-run-checkout"
+  }
+ ],
+ "v-gha-write-all-permissions-01/.github/workflows/ci.yml": [
+  {
+   "line": 3,
+   "template_id": "gha-write-all-permissions"
+  }
+ ],
+ "v-gitlab-ci-hardcoded-secret-variable-01/.gitlab-ci.yml": [
+  {
+   "line": 3,
+   "template_id": "gitlab-ci-hardcoded-secret-variable"
+  }
+ ],
+ "v-gitlab-ci-hardcoded-secret-variable-10/.gitlab-ci.yml": [
+  {
+   "line": 3,
+   "template_id": "gitlab-ci-hardcoded-secret-variable"
+  }
+ ],
+ "v-gitlab-ci-image-latest-01/.gitlab-ci.yml": [
+  {
+   "line": 5,
+   "template_id": "gitlab-ci-image-latest"
+  }
+ ],
+ "v-gitlab-ci-remote-script-pipe-01/.gitlab-ci.yml": [
+  {
+   "line": 4,
+   "template_id": "gitlab-ci-remote-script-pipe"
+  }
+ ],
+ "v-gitlab-ci-remote-script-pipe-02/.gitlab-ci.yml": [
+  {
+   "line": 4,
+   "template_id": "gitlab-ci-remote-script-pipe"
+  }
+ ],
+ "v-helm-values-dangerous-capabilities-01/web/Chart.yaml": [],
+ "v-helm-values-dangerous-capabilities-01/web/values.yaml": [
+  {
+   "line": 4,
+   "template_id": "helm-values-dangerous-capabilities"
+  }
+ ],
+ "v-helm-values-host-namespaces-01/web/Chart.yaml": [],
+ "v-helm-values-host-namespaces-01/web/values.yaml": [
+  {
+   "line": 3,
+   "template_id": "helm-values-host-namespaces"
+  }
+ ],
+ "v-helm-values-image-latest-01/web/Chart.yaml": [],
+ "v-helm-values-image-latest-01/web/values.yaml": [
+  {
+   "line": 3,
+   "template_id": "helm-values-image-latest"
+  }
+ ],
+ "v-helm-values-privilege-escalation-01/web/Chart.yaml": [],
+ "v-helm-values-privilege-escalation-01/web/values.yaml": [
+  {
+   "line": 2,
+   "template_id": "helm-values-privilege-escalation"
+  }
+ ],
+ "v-helm-values-privileged-01/web/Chart.yaml": [],
+ "v-helm-values-privileged-01/web/values.yaml": [
+  {
+   "line": 4,
+   "template_id": "helm-values-privileged"
+  }
+ ],
+ "v-helm-values-run-as-root-01/web/Chart.yaml": [],
+ "v-helm-values-run-as-root-01/web/values.yaml": [
+  {
+   "line": 2,
+   "template_id": "helm-values-run-as-root"
+  }
+ ],
+ "v-jenkins-docker-image-unpinned-01/Jenkinsfile": [
+  {
+   "line": 3,
+   "template_id": "jenkins-docker-image-unpinned"
+  }
+ ],
+ "v-jenkins-hardcoded-secret-01/Jenkinsfile": [
+  {
+   "line": 4,
+   "template_id": "jenkins-hardcoded-secret"
+  }
+ ],
+ "v-jenkins-library-unpinned-01/Jenkinsfile": [
+  {
+   "line": 1,
+   "template_id": "jenkins-library-unpinned"
+  }
+ ],
+ "v-jenkins-pr-data-script-injection-01/Jenkinsfile": [
+  {
+   "line": 4,
+   "template_id": "jenkins-pr-data-script-injection"
+  }
+ ],
+ "v-jenkins-privileged-docker-01/Jenkinsfile": [
+  {
+   "line": 5,
+   "template_id": "jenkins-privileged-docker"
+  }
+ ],
+ "v-jenkins-remote-script-pipe-01/Jenkinsfile": [
+  {
+   "line": 5,
+   "template_id": "jenkins-remote-script-pipe"
+  }
+ ],
+ "v-jenkins-remote-script-pipe-11/Jenkinsfile": [
+  {
+   "line": 6,
+   "template_id": "jenkins-remote-script-pipe"
+  }
+ ],
+ "v-k8s-anonymous-binding-01/rbac/binding.yaml": [
+  {
+   "line": 9,
+   "template_id": "k8s-anonymous-binding"
+  }
+ ],
+ "v-k8s-dangerous-capabilities-01/deploy/vpn.yaml": [
+  {
+   "line": 14,
+   "template_id": "k8s-dangerous-capabilities"
+  }
+ ],
+ "v-k8s-host-namespaces-01/deploy/dbg.yaml": [
+  {
+   "line": 6,
+   "template_id": "k8s-host-namespaces"
+  }
+ ],
+ "v-k8s-hostpath-mount-01/deploy/agent-ds.yaml": [
+  {
+   "line": 16,
+   "template_id": "k8s-hostpath-mount"
+  }
+ ],
+ "v-k8s-image-latest-01/deploy/web.yaml": [
+  {
+   "line": 8,
+   "template_id": "k8s-image-latest"
+  }
+ ],
+ "v-k8s-image-latest-10/mychart/templates/deployment.yaml": [
+  {
+   "line": 10,
+   "template_id": "k8s-image-latest"
+  }
+ ],
+ "v-k8s-privilege-escalation-01/deploy/web.yaml": [
+  {
+   "line": 12,
+   "template_id": "k8s-privilege-escalation"
+  }
+ ],
+ "v-k8s-privileged-container-01/k8s/deploy.yaml": [
+  {
+   "line": 15,
+   "template_id": "k8s-privileged-container"
+  }
+ ],
+ "v-k8s-privileged-container-02/manifests/all-in-one.yaml": [
+  {
+   "line": 19,
+   "template_id": "k8s-privileged-container"
+  }
+ ],
+ "v-k8s-privileged-container-03/deploy/list.yaml": [
+  {
+   "line": 9,
+   "template_id": "k8s-privileged-container"
+  }
+ ],
+ "v-k8s-rbac-wildcard-01/rbac/ci-role.yaml": [
+  {
+   "line": 5,
+   "template_id": "k8s-rbac-wildcard"
+  }
+ ],
+ "v-k8s-run-as-root-01/deploy/web.yaml": [
+  {
+   "line": 7,
+   "template_id": "k8s-run-as-root"
+  }
+ ],
+ "v-k8s-sa-token-automount-enabled-01/deploy/sa.yaml": [
+  {
+   "line": 4,
+   "template_id": "k8s-sa-token-automount-enabled"
+  }
+ ],
+ "v-k8s-secret-in-env-01/deploy/api.yaml": [
+  {
+   "line": 15,
+   "template_id": "k8s-secret-in-env"
+  }
+ ],
+ "v-kustomize-helm-chart-unpinned-01/overlays/prod/kustomization.yaml": [
+  {
+   "line": 4,
+   "template_id": "kustomize-helm-chart-unpinned"
+  }
+ ],
+ "v-kustomize-image-latest-01/overlays/dev/kustomization.yaml": [
+  {
+   "line": 7,
+   "template_id": "kustomize-image-latest"
+  }
+ ],
+ "v-kustomize-remote-base-unpinned-01/overlays/stage/kustomization.yaml": [
+  {
+   "line": 4,
+   "template_id": "kustomize-remote-base-unpinned"
+  }
+ ],
+ "v-kustomize-remote-http-01/overlays/stage/kustomization.yaml": [
+  {
+   "line": 4,
+   "template_id": "kustomize-remote-http"
+  },
+  {
+   "line": 4,
+   "template_id": "kustomize-remote-base-unpinned"
+  }
+ ],
+ "v-kustomize-secret-generator-literal-01/overlays/prod/kustomization.yaml": [
+  {
+   "line": 6,
+   "template_id": "kustomize-secret-generator-literal"
+  }
+ ],
+ "v-mcp-docker-dangerous-flags-01/.mcp.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-docker-dangerous-flags"
+  }
+ ],
+ "v-mcp-filesystem-broad-access-01/claude_desktop_config.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-filesystem-broad-access"
+  }
+ ],
+ "v-mcp-filesystem-broad-access-03/.gemini/settings.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-filesystem-broad-access"
+  }
+ ],
+ "v-mcp-hardcoded-secret-01/.mcp.json": [
+  {
+   "line": 7,
+   "template_id": "mcp-hardcoded-secret"
+  },
+  {
+   "line": 7,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-mcp-hardcoded-secret-02/.vscode/mcp.json": [
+  {
+   "line": 7,
+   "template_id": "mcp-hardcoded-secret"
+  }
+ ],
+ "v-mcp-hardcoded-secret-03/.codex/config.toml": [
+  {
+   "line": 6,
+   "template_id": "mcp-hardcoded-secret"
+  },
+  {
+   "line": 6,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-mcp-hardcoded-secret-10/.vscode/mcp.json": [
+  {
+   "line": 6,
+   "template_id": "mcp-hardcoded-secret"
+  }
+ ],
+ "v-mcp-insecure-transport-01/.mcp.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-insecure-transport"
+  }
+ ],
+ "v-mcp-insecure-transport-03/.continue/mcpServers/crm.yaml": [
+  {
+   "line": 7,
+   "template_id": "mcp-insecure-transport"
+  }
+ ],
+ "v-mcp-oauth-client-secret-01/.gemini/settings.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-oauth-client-secret"
+  },
+  {
+   "line": 5,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-mcp-remote-code-download-01/.mcp.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-remote-code-download"
+  },
+  {
+   "line": 5,
+   "template_id": "mcp-shell-wrapper"
+  }
+ ],
+ "v-mcp-remote-code-download-02/.codeium/windsurf/mcp_config.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-remote-code-download"
+  },
+  {
+   "line": 3,
+   "template_id": "mcp-shell-wrapper"
+  }
+ ],
+ "v-mcp-server-name-shadowing-01/.mcp.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-server-name-shadowing"
+  }
+ ],
+ "v-mcp-server-name-shadowing-02/.config/zed/settings.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-server-name-shadowing"
+  }
+ ],
+ "v-mcp-shell-wrapper-01/.mcp.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-shell-wrapper"
+  }
+ ],
+ "v-mcp-shell-wrapper-02/.roo/mcp.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-shell-wrapper"
+  }
+ ],
+ "v-mcp-unpinned-package-01/.cursor/mcp.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-unpinned-package-02/claude_desktop_config.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-unpinned-package-03/.vscode/settings.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-unpinned-package-04/.config/zed/settings.json": [
+  {
+   "line": 5,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-unpinned-package-05/.codex/config.toml": [
+  {
+   "line": 5,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-unpinned-package-06/.continue/config.yaml": [
+  {
+   "line": 8,
+   "template_id": "mcp-unpinned-package"
+  }
+ ],
+ "v-mcp-url-embedded-credential-01/.mcp.json": [
+  {
+   "line": 3,
+   "template_id": "mcp-url-embedded-credential"
+  }
+ ],
+ "v-npm-install-script-network-01/package.json": [
+  {
+   "line": 5,
+   "template_id": "npm-install-script-network"
+  }
+ ],
+ "v-npm-remote-dependency-01/package.json": [
+  {
+   "line": 5,
+   "template_id": "npm-remote-dependency"
+  }
+ ],
+ "v-npm-wildcard-version-01/package.json": [
+  {
+   "line": 5,
+   "template_id": "npm-wildcard-version"
+  }
+ ],
+ "v-pip-extra-index-url-01/requirements.txt": [
+  {
+   "line": 1,
+   "template_id": "pip-extra-index-url"
+  }
+ ],
+ "v-pip-extra-index-url-02/Dockerfile": [
+  {
+   "line": 3,
+   "template_id": "pip-extra-index-url"
+  }
+ ],
+ "v-pip-insecure-index-01/requirements.txt": [
+  {
+   "line": 1,
+   "template_id": "pip-insecure-index"
+  }
+ ],
+ "v-pip-vcs-unpinned-01/requirements.txt": [
+  {
+   "line": 2,
+   "template_id": "pip-vcs-unpinned"
+  }
+ ],
+ "v-secret-anthropic-api-key-01/scripts/summarize.sh": [
+  {
+   "line": 4,
+   "template_id": "secret-anthropic-api-key"
+  }
+ ],
+ "v-secret-anthropic-api-key-02/config/llm.yaml": [
+  {
+   "line": 4,
+   "template_id": "secret-anthropic-api-key"
+  }
+ ],
+ "v-secret-aws-access-key-id-01/deploy/upload.py": [
+  {
+   "line": 4,
+   "template_id": "secret-aws-access-key-id"
+  }
+ ],
+ "v-secret-aws-access-key-id-02/ansible/group_vars/all.yml": [
+  {
+   "line": 3,
+   "template_id": "secret-aws-access-key-id"
+  }
+ ],
+ "v-secret-aws-access-key-id-03/terraform/terraform.tfvars": [
+  {
+   "line": 2,
+   "template_id": "secret-aws-access-key-id"
+  }
+ ],
+ "v-secret-aws-secret-access-key-01/infra/env.sh": [
+  {
+   "line": 3,
+   "template_id": "secret-aws-secret-access-key"
+  }
+ ],
+ "v-secret-aws-secret-access-key-02/app/settings.yml": [
+  {
+   "line": 3,
+   "template_id": "secret-aws-secret-access-key"
+  }
+ ],
+ "v-secret-azure-storage-connection-string-01/appsettings.Production.json": [
+  {
+   "line": 4,
+   "template_id": "secret-azure-storage-connection-string"
+  }
+ ],
+ "v-secret-discord-webhook-01/ops/alert.js": [
+  {
+   "line": 1,
+   "template_id": "secret-discord-webhook"
+  }
+ ],
+ "v-secret-docker-hub-token-01/ci/push.sh": [
+  {
+   "line": 2,
+   "template_id": "secret-docker-hub-token"
+  }
+ ],
+ "v-secret-env-file-credentials-01/.env": [
+  {
+   "line": 4,
+   "template_id": "secret-env-file-credentials"
+  }
+ ],
+ "v-secret-env-file-credentials-02/.env.production": [
+  {
+   "line": 1,
+   "template_id": "secret-env-file-credentials"
+  }
+ ],
+ "v-secret-env-file-credentials-03/.env.staging": [
+  {
+   "line": 3,
+   "template_id": "secret-env-file-credentials"
+  }
+ ],
+ "v-secret-generic-high-entropy-01/src/payments.ts": [
+  {
+   "line": 3,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-secret-generic-high-entropy-02/app/config.py": [
+  {
+   "line": 2,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-secret-github-token-01/scripts/release.sh": [
+  {
+   "line": 2,
+   "template_id": "secret-github-token"
+  }
+ ],
+ "v-secret-github-token-02/tools/mirror.ps1": [
+  {
+   "line": 1,
+   "template_id": "secret-github-token"
+  }
+ ],
+ "v-secret-github-token-03/README.md": [
+  {
+   "line": 4,
+   "template_id": "secret-github-token"
+  }
+ ],
+ "v-secret-gitlab-token-01/ci/trigger.sh": [
+  {
+   "line": 1,
+   "template_id": "secret-gitlab-token"
+  }
+ ],
+ "v-secret-google-api-key-01/web/map.js": [
+  {
+   "line": 1,
+   "template_id": "secret-google-api-key"
+  }
+ ],
+ "v-secret-hashicorp-vault-token-01/ops/vault.env.sh": [
+  {
+   "line": 2,
+   "template_id": "secret-hashicorp-vault-token"
+  }
+ ],
+ "v-secret-huggingface-token-01/train/login.py": [
+  {
+   "line": 2,
+   "template_id": "secret-huggingface-token"
+  }
+ ],
+ "v-secret-npm-token-01/ci/publish.sh": [
+  {
+   "line": 2,
+   "template_id": "secret-npm-token"
+  }
+ ],
+ "v-secret-npmrc-auth-token-01/.npmrc": [
+  {
+   "line": 2,
+   "template_id": "secret-npmrc-auth-token"
+  }
+ ],
+ "v-secret-npmrc-auth-token-02/frontend/.npmrc": [
+  {
+   "line": 3,
+   "template_id": "secret-npmrc-auth-token"
+  }
+ ],
+ "v-secret-openai-api-key-01/agents/chat.py": [
+  {
+   "line": 2,
+   "template_id": "secret-openai-api-key"
+  }
+ ],
+ "v-secret-private-key-01/deploy/id_deploy": [
+  {
+   "line": 1,
+   "template_id": "secret-private-key"
+  }
+ ],
+ "v-secret-private-key-02/gcp/sa.json": [
+  {
+   "line": 4,
+   "template_id": "secret-private-key"
+  }
+ ],
+ "v-secret-pypi-token-01/release/upload.sh": [
+  {
+   "line": 3,
+   "template_id": "secret-pypi-token"
+  }
+ ],
+ "v-secret-pypirc-password-01/.pypirc": [
+  {
+   "line": 6,
+   "template_id": "secret-pypirc-password"
+  }
+ ],
+ "v-secret-sendgrid-api-key-01/mailer/send.py": [
+  {
+   "line": 2,
+   "template_id": "secret-sendgrid-api-key"
+  }
+ ],
+ "v-secret-slack-token-01/bots/notify.js": [
+  {
+   "line": 2,
+   "template_id": "secret-slack-token"
+  }
+ ],
+ "v-secret-slack-webhook-01/ops/notify.py": [
+  {
+   "line": 2,
+   "template_id": "secret-slack-webhook"
+  }
+ ],
+ "v-secret-slack-webhook-02/.github/workflows/notify.yml": [
+  {
+   "line": 9,
+   "template_id": "secret-slack-webhook"
+  }
+ ],
+ "v-secret-stripe-live-key-01/billing/charge.rb": [
+  {
+   "line": 2,
+   "template_id": "secret-stripe-live-key"
+  }
+ ],
+ "v-secret-telegram-bot-token-01/bots/tg.py": [
+  {
+   "line": 1,
+   "template_id": "secret-telegram-bot-token"
+  }
+ ],
+ "v-secret-url-embedded-credentials-01/app/settings.py": [
+  {
+   "line": 3,
+   "template_id": "secret-url-embedded-credentials"
+  }
+ ],
+ "v-tf-db-publicly-accessible-01/rds.tf": [
+  {
+   "line": 4,
+   "template_id": "tf-db-publicly-accessible"
+  }
+ ],
+ "v-tf-encryption-disabled-01/ebs.tf": [
+  {
+   "line": 4,
+   "template_id": "tf-encryption-disabled"
+  }
+ ],
+ "v-tf-hardcoded-provider-credentials-01/provider.tf": [
+  {
+   "line": 3,
+   "template_id": "tf-hardcoded-provider-credentials"
+  },
+  {
+   "line": 3,
+   "template_id": "secret-aws-access-key-id"
+  },
+  {
+   "line": 4,
+   "template_id": "tf-hardcoded-provider-credentials"
+  },
+  {
+   "line": 4,
+   "template_id": "secret-generic-high-entropy"
+  }
+ ],
+ "v-tf-iam-wildcard-01/iam.tf": [
+  {
+   "line": 2,
+   "template_id": "tf-iam-wildcard"
+  }
+ ],
+ "v-tf-iam-wildcard-02/policies/ci.json": [
+  {
+   "line": 4,
+   "template_id": "tf-iam-wildcard"
+  }
+ ],
+ "v-tf-iam-wildcard-03/iam_policy.tf": [
+  {
+   "line": 6,
+   "template_id": "tf-iam-wildcard"
+  }
+ ],
+ "v-tf-open-admin-port-01/sg.tf": [
+  {
+   "line": 7,
+   "template_id": "tf-open-admin-port"
+  }
+ ],
+ "v-tf-open-admin-port-02/modules/net/rules.tf": [
+  {
+   "line": 7,
+   "template_id": "tf-open-admin-port"
+  }
+ ],
+ "v-tf-public-access-block-disabled-01/s3.tf": [
+  {
+   "line": 4,
+   "template_id": "tf-public-access-block-disabled"
+  }
+ ],
+ "v-tf-s3-public-acl-01/main.tf": [
+  {
+   "line": 3,
+   "template_id": "tf-s3-public-acl"
+  }
+ ],
+ "v-tf-s3-public-acl-02/legacy/bucket.tf": [
+  {
+   "line": 4,
+   "template_id": "tf-s3-public-acl"
+  }
+ ],
+ "v-trojan-source-bidi-01/auth/check.py": [
+  {
+   "line": 2,
+   "template_id": "trojan-source-bidi"
+  }
+ ],
+ "v-vscode-automatic-tasks-enabled-01/.vscode/settings.json": [
+  {
+   "line": 3,
+   "template_id": "vscode-automatic-tasks-enabled"
+  }
+ ],
+ "v-vscode-chat-auto-approve-01/.vscode/settings.json": [
+  {
+   "line": 3,
+   "template_id": "vscode-chat-auto-approve"
+  }
+ ],
+ "v-vscode-folder-open-task-01/.vscode/tasks.json": [
+  {
+   "line": 8,
+   "template_id": "vscode-folder-open-task"
+  }
+ ]
+}

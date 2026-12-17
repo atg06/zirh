@@ -1,0 +1,33 @@
+id: mcp-docker-dangerous-flags
+info:
+  name: Dockerized MCP server runs with host-level privileges
+  severity: high
+  cwe: CWE-250
+  description: >
+    Running an MCP server in Docker is good isolation — unless the container gets
+    `--privileged`, the Docker socket, the host network/PID namespace or the host root
+    filesystem. Then a malicious or prompt-injected server controls the host.
+  remediation: Drop these flags; mount only the specific project directory, read-only where possible.
+  references:
+    - https://docs.docker.com/engine/security/
+  tags: [ai-agent, mcp, containers, escape]
+target:
+  types: [mcp-config, vscode-settings, claude-settings, claude-plugin]
+scope: '**.mcpServers|servers|context_servers|mcp_servers.*'
+matchers:
+  - type: structure
+    query: ['command', 'command.path']
+    value-regex: '(^|[/\\])(docker|podman)(\.exe)?$'
+    context: true
+  - type: structure
+    query: ['args.*', 'command.args.*']
+    value-regex: '^--privileged$|docker\.sock|^--(network|net|pid|ipc)[= ]?host$|^host$|^(/|/etc|/root|/home|C:\\?|~):/|--cap-add[= ]?(SYS_ADMIN|ALL)|^(SYS_ADMIN|ALL)$'
+tests:
+  - file: .mcp.json
+    expect: match
+    content: |
+      {"mcpServers": {"k8s": {"command": "docker", "args": ["run", "-i", "--rm", "-v", "/var/run/docker.sock:/var/run/docker.sock", "example/mcp-docker:1.2"]}}}
+  - file: .mcp.json
+    expect: no-match
+    content: |
+      {"mcpServers": {"gh": {"command": "docker", "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server:v0.13.0"]}}}

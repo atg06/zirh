@@ -1,0 +1,34 @@
+id: npm-wildcard-version
+info:
+  name: Dependency accepts any version ("*", "latest", "x")
+  severity: medium
+  cwe: CWE-829
+  description: >
+    A version of `*`, `latest`, `x` or an empty string installs whatever is newest —
+    including a hijacked malicious release — the next time the lockfile is regenerated.
+  remediation: Use a semver range anchored to a reviewed major version (e.g. `^4.2.1`) and commit the lockfile.
+  references:
+    - https://docs.npmjs.com/cli/configuring-npm/package-json#dependencies
+  tags: [npm, supply-chain, pinning]
+target:
+  types: [npm-package]
+matchers:
+  - type: structure
+    query: workspaces
+    negative: true  # in a workspace root "*" links local packages
+  - type: structure
+    query: ['dependencies.*', 'devDependencies.*', 'optionalDependencies.*']
+    value-regex: '^\s*(\*|latest|next|x|X|>=?\s*0(\.0)*(\.0)?)?\s*$'
+tests:
+  - file: package.json
+    expect: no-match
+    content: |
+      {"private": true, "workspaces": ["src/*"], "dependencies": {"@acme/server": "*"}}
+  - file: package.json
+    expect: match
+    content: |
+      {"dependencies": {"lodash": "*"}}
+  - file: package.json
+    expect: no-match
+    content: |
+      {"dependencies": {"lodash": "^4.17.21"}}

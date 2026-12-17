@@ -1,0 +1,34 @@
+id: pip-extra-index-url
+info:
+  name: pip uses --extra-index-url (dependency confusion risk)
+  severity: medium
+  cwe: CWE-427
+  description: >
+    With `--extra-index-url`, pip picks the highest version across *all* indexes. An
+    attacker who publishes your private package name on PyPI with a higher version gets
+    installed instead ("dependency confusion", as in the 2022 PyTorch torchtriton
+    incident).
+  remediation: >
+    Use a single `--index-url` that proxies PyPI (Artifactory, Nexus, devpi), or uv's
+    `index-strategy = "first-index"` and explicit index pinning per package; use hashes
+    (`--require-hashes`).
+  references:
+    - https://pytorch.org/blog/compromised-nightly-dependency/
+    - https://docs.astral.sh/uv/concepts/indexes/#searching-across-multiple-indexes
+  tags: [python, pip, supply-chain, dependency-confusion]
+target:
+  types: [python-requirements, dockerfile, shell, github-workflow, gitlab-ci]
+matchers:
+  - type: regex
+    regex: '(?m)--extra-index-url(\s|=)'
+tests:
+  - file: requirements.txt
+    expect: match
+    content: |
+      --extra-index-url https://pypi.internal.example.com/simple
+      internal-utils==2.1.0
+  - file: requirements.txt
+    expect: no-match
+    content: |
+      --index-url https://pypi.internal.example.com/simple
+      internal-utils==2.1.0

@@ -1,0 +1,46 @@
+id: bitbucket-unpinned-image-or-pipe
+info:
+  name: "Bitbucket image or pipe is untagged or uses \"latest\""
+  severity: low
+  cwe: CWE-829
+  description: >
+    A build image or pipe without an immutable version lets a re-pushed tag change what
+    runs with your repository and deployment secrets.
+  remediation: "Pin images and pipes to an exact version (and a digest for images)."
+  references:
+    - https://support.atlassian.com/bitbucket-cloud/docs/use-docker-images-as-build-environments/
+  tags: [bitbucket-pipelines, ci, supply-chain, pinning]
+target:
+  types: [bitbucket-pipelines]
+matchers:
+  - type: structure
+    query: ['image', 'image.name', '**.step.image', '**.step.image.name', 'definitions.services.*.image', '**.pipe']
+    value-regex: '(:latest$|^[^:@$<]+$)'
+    exclude-regex: ['\$']
+tests:
+  - file: bitbucket-pipelines.yml
+    expect: match
+    content: |
+      image: node:latest
+      pipelines:
+        default:
+          - step:
+              script:
+                - npm test
+  - file: bitbucket-pipelines.yml
+    expect: match
+    content: |
+      pipelines:
+        default:
+          - step:
+              script:
+                - pipe: atlassian/aws-s3-deploy
+  - file: bitbucket-pipelines.yml
+    expect: no-match
+    content: |
+      image: node:22.11.0
+      pipelines:
+        default:
+          - step:
+              script:
+                - pipe: atlassian/aws-s3-deploy:1.6.0

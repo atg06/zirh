@@ -1,0 +1,60 @@
+id: cfn-sg-ingress-resource-open
+info:
+  name: "CloudFormation standalone ingress rule opens an admin or data port to the internet"
+  severity: high
+  cwe: CWE-284
+  description: >
+    An `AWS::EC2::SecurityGroupIngress` resource from `0.0.0.0/0` or `::/0` on SSH, RDP,
+    database, Docker or cache ports (or on all protocols) exposes the service to internet-
+    wide scanning and brute force.
+  remediation: "Restrict `CidrIp` to a bridge/VPN range or use a source security group; use SSM Session Manager instead of public SSH/RDP."
+  references:
+    - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ec2-security-group-ingress.html
+  tags: [cloudformation, aws, iac, exposure, network]
+target:
+  types: [cloudformation]
+scope: 'Resources.*'
+matchers:
+  - type: structure
+    query: 'Type'
+    equals: ['AWS::EC2::SecurityGroupIngress']
+    context: true
+  - type: structure
+    query: ['Properties.CidrIp', 'Properties.CidrIpv6']
+    equals: ['0.0.0.0/0', '::/0']
+  - type: group
+    condition: or
+    matchers:
+      - type: structure
+        query: ['Properties.FromPort', 'Properties.ToPort']
+        equals: [22, 23, 445, 1433, 2375, 3306, 3389, 5432, 5900, 6379, 9200, 11211, 27017]
+      - type: structure
+        query: 'Properties.IpProtocol'
+        equals: ['-1', -1]
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Rule:
+          Type: AWS::EC2::SecurityGroupIngress
+          Properties:
+            GroupId: !Ref SG
+            IpProtocol: tcp
+            FromPort: 3389
+            ToPort: 3389
+            CidrIp: 0.0.0.0/0
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Rule:
+          Type: AWS::EC2::SecurityGroupIngress
+          Properties:
+            GroupId: !Ref SG
+            IpProtocol: tcp
+            FromPort: 3389
+            ToPort: 3389
+            SourceSecurityGroupId: !Ref Bastion

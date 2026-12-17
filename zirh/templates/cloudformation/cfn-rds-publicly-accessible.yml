@@ -1,0 +1,39 @@
+id: cfn-rds-publicly-accessible
+info:
+  name: "CloudFormation RDS instance is publicly accessible"
+  severity: high
+  cwe: CWE-284
+  description: >
+    `PubliclyAccessible: true` gives the database a public endpoint; combined with a weak
+    password or an open security group it is directly attackable from the internet.
+  remediation: "Set `PubliclyAccessible: false` and reach the database through private subnets, a VPN or a bastion."
+  references:
+    - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
+  tags: [cloudformation, aws, iac, exposure, database]
+target:
+  types: [cloudformation]
+matchers:
+  - type: structure
+    query: 'Resources.*.Properties.PubliclyAccessible'
+    equals: [true]
+tests:
+  - file: template.yaml
+    expect: match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Db:
+          Type: AWS::RDS::DBInstance
+          Properties:
+            Engine: postgres
+            PubliclyAccessible: true
+  - file: template.yaml
+    expect: no-match
+    content: |
+      AWSTemplateFormatVersion: '2010-09-09'
+      Resources:
+        Db:
+          Type: AWS::RDS::DBInstance
+          Properties:
+            Engine: postgres
+            PubliclyAccessible: false

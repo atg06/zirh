@@ -1,0 +1,37 @@
+id: jenkins-library-unpinned
+info:
+  name: "Jenkins shared library is not pinned to a tag or commit"
+  severity: medium
+  cwe: CWE-829
+  description: >
+    `@Library('lib') _` without `@version`, or pinned to a branch such as `@main`, loads
+    whatever code is on the default or moving branch into every build; a push to that
+    repository executes in your pipelines with their credentials.
+  remediation: "Pin the library to a release tag or commit SHA (`@Library('lib@v1.4.0') _`)."
+  references:
+    - https://www.jenkins.io/doc/book/pipeline/shared-libraries/#library-versions
+  tags: [jenkins, ci, supply-chain, pinning]
+target:
+  types: [jenkinsfile]
+matchers:
+  - type: regex
+    regex: ['@Library\([ \t]{0,5}\[?[ \t]{0,5}["''](?:[\w.-]{1,80}|[\w.-]{1,80}@(?i:main|master|develop|dev|trunk|HEAD|latest))["'']']
+tests:
+  - file: Jenkinsfile
+    expect: match
+    content: |
+      @Library('pipeline-lib') _
+      pipeline { agent any
+        stages { stage('b') { steps { echo 'x' } } } }
+  - file: Jenkinsfile
+    expect: match
+    content: |
+      @Library('pipeline-lib@main') _
+      pipeline { agent any
+        stages { stage('b') { steps { echo 'x' } } } }
+  - file: Jenkinsfile
+    expect: no-match
+    content: |
+      @Library('pipeline-lib@v1.4.0') _
+      pipeline { agent any
+        stages { stage('b') { steps { echo 'x' } } } }

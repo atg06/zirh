@@ -1,0 +1,47 @@
+id: gha-self-hosted-runner-public-trigger
+info:
+  name: Self-hosted runner used by a workflow that pull requests can trigger
+  severity: high
+  cwe: CWE-284
+  description: >
+    Jobs on self-hosted runners triggered by `pull_request`/`pull_request_target`/
+    `issue_comment` can execute fork code on your own machines. Self-hosted runners are
+    usually persistent and network-privileged, so one malicious PR can backdoor them.
+  remediation: >
+    Use GitHub-hosted or ephemeral, isolated runners for anything triggered by pull
+    requests, and require approval for fork workflows.
+  references:
+    - https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners#self-hosted-runner-security
+  tags: [github-actions, ci, runners]
+target:
+  types: [github-workflow]
+matchers:
+  - type: group
+    condition: or
+    context: true
+    matchers:
+      - type: structure
+        query: ['on', 'on.*']
+        value-regex: '^(pull_request|pull_request_target|issue_comment)$'
+      - type: structure
+        query: ['on.pull_request', 'on.pull_request_target', 'on.issue_comment']
+  - type: structure
+    query: ['jobs.*.runs-on', 'jobs.*.runs-on.*', 'jobs.*.runs-on.labels', 'jobs.*.runs-on.labels.*']
+    value-regex: '^self-hosted$'
+tests:
+  - file: .github/workflows/ci.yml
+    expect: match
+    content: |
+      on: [pull_request]
+      jobs:
+        test:
+          runs-on: [self-hosted, linux]
+          steps: [{run: make test}]
+  - file: .github/workflows/ci.yml
+    expect: no-match
+    content: |
+      on: push
+      jobs:
+        test:
+          runs-on: [self-hosted, linux]
+          steps: [{run: make test}]

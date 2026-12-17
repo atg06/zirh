@@ -1,0 +1,42 @@
+id: azure-pipelines-unpinned-repository-ref
+info:
+  name: "Azure Pipelines template repository tracks a branch"
+  severity: low
+  cwe: CWE-829
+  description: >
+    `resources.repositories` pointing at a branch (`refs/heads/main`) pulls whatever is on
+    that branch into your pipeline on every run; a push there executes with your
+    pipeline's permissions.
+  remediation: "Pin the repository `ref` to a release tag (`refs/tags/v1.4.0`) or commit SHA."
+  references:
+    - https://learn.microsoft.com/azure/devops/pipelines/yaml-schema/resources-repositories-repository
+  tags: [azure-pipelines, ci, supply-chain, pinning]
+target:
+  types: [azure-pipelines]
+matchers:
+  - type: structure
+    query: 'resources.repositories.*.ref'
+    value-regex: '(?i)^(refs/heads/.{1,100}|main|master|develop|dev|trunk)$'
+tests:
+  - file: azure-pipelines.yml
+    expect: match
+    content: |
+      resources:
+        repositories:
+          - repository: tpl
+            type: git
+            name: Proj/templates
+            ref: refs/heads/main
+      steps:
+        - script: ls
+  - file: azure-pipelines.yml
+    expect: no-match
+    content: |
+      resources:
+        repositories:
+          - repository: tpl
+            type: git
+            name: Proj/templates
+            ref: refs/tags/v1.4.0
+      steps:
+        - script: ls

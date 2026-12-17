@@ -1,0 +1,44 @@
+id: k8s-anonymous-binding
+info:
+  name: RBAC binding grants permissions to anonymous / all users
+  severity: critical
+  cwe: CWE-284
+  description: >
+    Binding a role to `system:anonymous`, `system:unauthenticated` or
+    `system:authenticated` grants it to unauthenticated callers or to every account in
+    the cluster (including every service account).
+  remediation: Bind roles to specific users, groups or service accounts only.
+  references:
+    - https://kubernetes.io/docs/reference/access-authn-authz/rbac/#discovery-roles
+  tags: [kubernetes, rbac, exposure]
+target:
+  types: [kubernetes]
+matchers:
+  - type: structure
+    query: 'kind'
+    value-regex: '^(Cluster)?RoleBinding$'
+    context: true
+  - type: structure
+    query: 'subjects.*.name'
+    value-regex: '^system:(anonymous|unauthenticated|authenticated)$'
+tests:
+  - file: rbac.yaml
+    expect: match
+    content: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata: {name: oops}
+      roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+      subjects:
+        - kind: Group
+          name: system:unauthenticated
+  - file: rbac.yaml
+    expect: no-match
+    content: |
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata: {name: ok}
+      roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+      subjects:
+        - kind: Group
+          name: sre-team

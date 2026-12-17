@@ -1,0 +1,83 @@
+{
+  "name": "zirh-vscode",
+  "displayName": "Zirh Security Scanner",
+  "description": "Offline security diagnostics, quick-fixes and hovers for workflows, Dockerfiles, Kubernetes, Terraform, MCP/agent configs and more, powered by the Zirh language server.",
+  "version": "0.1.0",
+  "publisher": "atg06",
+  "license": "Apache-2.0",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/atg06/zirh.git", "directory": "editors/vscode" },
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Linters", "Other"],
+  "keywords": ["security", "sast", "github-actions", "docker", "terraform", "kubernetes", "mcp"],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:yaml",
+    "onLanguage:json",
+    "onLanguage:jsonc",
+    "onLanguage:dockerfile",
+    "onLanguage:terraform",
+    "onLanguage:markdown",
+    "onLanguage:shellscript",
+    "onLanguage:toml",
+    "onLanguage:properties",
+    "workspaceContains:**/.github/workflows/*",
+    "workspaceContains:**/Dockerfile*",
+    "workspaceContains:**/.mcp.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Zirh does not start in an untrusted workspace: scanning is read-only, but rules from a repository configuration are never loaded without trust."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Zirh",
+      "properties": {
+        "zirh.path": {
+          "type": "string",
+          "default": "zirh",
+          "scope": "machine",
+          "description": "Command that starts Zirh (it is run as `<path> lsp`). Use an absolute path for a virtual environment, for example /home/me/.venv/bin/zirh."
+        },
+        "zirh.lang": {
+          "type": "string",
+          "default": "en",
+          "scope": "window",
+          "description": "Language of messages and hovers (run `zirh languages` for the list, for example en or tr)."
+        },
+        "zirh.trustRepoConfig": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine-overridable",
+          "description": "Read .zirh.yml from the workspace (disable rules, change severities, load extra templates). Only enable for repositories you trust."
+        },
+        "zirh.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages", "verbose"],
+          "default": "off",
+          "description": "Trace the communication between VS Code and the Zirh language server."
+        }
+      }
+    },
+    "commands": [
+      { "command": "zirh.restart", "title": "Zirh: Restart Language Server" },
+      { "command": "zirh.showOutput", "title": "Zirh: Show Output" }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "tsc -p ./ --noEmit"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.75.0",
+    "typescript": "^5.4.0"
+  }
+}

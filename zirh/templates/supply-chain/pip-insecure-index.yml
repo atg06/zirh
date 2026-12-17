@@ -1,0 +1,28 @@
+id: pip-insecure-index
+info:
+  name: pip index over plain HTTP or with TLS verification disabled
+  severity: high
+  cwe: CWE-319
+  description: >
+    `--index-url http://...` or `--trusted-host` lets anyone on the network path
+    replace packages during installation.
+  remediation: Serve the index over HTTPS with a valid certificate and remove `--trusted-host`.
+  references:
+    - https://pip.pypa.io/en/stable/topics/https-certificates/
+  tags: [python, pip, supply-chain, transport]
+target:
+  types: [python-requirements, dockerfile, shell, github-workflow, gitlab-ci]
+matchers:
+  - type: regex
+    regex: ['--(extra-)?index-url(\s+|=)http://(?!(localhost|127\.0\.0\.1)[:/])', '--trusted-host(\s|=)']
+tests:
+  - file: requirements.txt
+    expect: match
+    content: |
+      --index-url http://pypi.corp.example.com/simple
+      requests==2.32.3
+  - file: requirements.txt
+    expect: no-match
+    content: |
+      --index-url https://pypi.corp.example.com/simple
+      requests==2.32.3
