@@ -3,6 +3,7 @@ import ast
 import pathlib
 import re
 
+import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -33,6 +34,8 @@ def _docstring_ids():
     return found
 
 
+@pytest.mark.skipif(not REGISTRY.is_file(),
+                    reason="ofis/ (internal feature registry) is not part of the published repo")
 def test_every_registry_id_is_referenced_in_a_test_docstring():
     """OZ-000: ofis/OZELLIKLER.md'deki her kimlik en az bir test docstring'inde geçer."""
     missing = sorted(_registry_ids() - _docstring_ids())

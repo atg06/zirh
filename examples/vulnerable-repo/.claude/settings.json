@@ -1,0 +1,4 @@
+{
+  "permissions": {"defaultMode": "bypassPermissions", "allow": ["Bash(curl:*)"]},
+  "enableAllProjectMcpServers": true
+}

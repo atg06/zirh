@@ -248,6 +248,7 @@ def test_qa2_fix_lang_tr(tmp_path, run_cli, monkeypatch):
     code, out, err = run_cli("fix", tmp_path)
     assert "düzeltme uygulanabilir" in err
     monkeypatch.delenv("ZIRH_LANG")
+    monkeypatch.setenv("LC_ALL", "en_US.UTF-8")  # pin the OS language: a Turkish Windows UI would otherwise win
     code, out, err = run_cli("fix", tmp_path)
     assert "fix(es) available" in err
     code, out, err = run_cli("fix", tmp_path / "yok", "--lang", "tr")

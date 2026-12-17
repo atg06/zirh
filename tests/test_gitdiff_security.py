@@ -59,7 +59,7 @@ def mark(tmp_path):
 
 
 def cmd(tmp_path):
-    return f"touch {mark(tmp_path)}"
+    return f"touch {mark(tmp_path).as_posix()}"  # forward slashes: backslashes are escapes in git config files
 
 
 def test_fsmonitor_no_exec(tmp_path):
@@ -118,13 +118,13 @@ def test_sshcommand_include_hooks_no_exec(tmp_path):
     cfg(r, "core.sshCommand", cmd(tmp_path))
     inc = tmp_path / "evil.cfg"
     inc.write_text(f"[core]\n\tfsmonitor = {cmd(tmp_path)}; echo\n[diff \"y\"]\n\ttextconv = {cmd(tmp_path)}\n")
-    cfg(r, "include.path", str(inc))
+    cfg(r, "include.path", inc.as_posix())
     hooks = tmp_path / "hooks"
     hooks.mkdir()
     hook = hooks / "post-index-change"
     hook.write_text(f"#!/bin/sh\n{cmd(tmp_path)}\n")
     hook.chmod(0o755)
-    cfg(r, "core.hooksPath", str(hooks))
+    cfg(r, "core.hooksPath", hooks.as_posix())
     collect_all(r)
     assert not mark(tmp_path).exists()
 

@@ -14,7 +14,7 @@ def test_on_key_is_not_boolean():
 def test_unsafe_tags_are_inert(tmp_path):
     """OZ-001: etiketler çalıştırılmaz, düz değer kalır."""
     marker = tmp_path / "pwned"
-    text = f'x: !!python/object/apply:os.system ["touch {marker}"]\n'
+    text = f'x: !!python/object/apply:os.system ["touch {marker.as_posix()}"]\n'
     doc = parse_yaml(text)[0]
     assert not marker.exists()
     assert isinstance(doc.value["x"], list)

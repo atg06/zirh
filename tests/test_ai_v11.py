@@ -44,6 +44,7 @@ def test_oz032_agent_config_locations_include_new_agents(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / ".config"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "AppData" / "Roaming"))
     files = [".codex/config.toml", ".gemini/settings.json", ".continue/config.yaml", ".roo/mcp.json",
              ".amazonq/default.json", ".kiro/settings/mcp.json", ".aws/amazonq/mcp.json",
              ".codeium/windsurf/mcp_config.json", ".config/zed/settings.json"]
@@ -51,10 +52,18 @@ def test_oz032_agent_config_locations_include_new_agents(tmp_path, monkeypatch):
         p = tmp_path / f
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("{}", encoding="utf-8")
+    if sys.platform == "win32":
+        zed = tmp_path / "AppData" / "Roaming" / "Zed" / "settings.json"
+        zed.parent.mkdir(parents=True, exist_ok=True)
+        zed.write_text("{}", encoding="utf-8")
     found = {x.replace("\\", "/").split(str(tmp_path).replace("\\", "/"))[-1].lstrip("/") for x in agent_config_locations()}
     expected = set(files)
     if sys.platform == "darwin":
         expected.discard(".config/zed/settings.json")  # macOS: ~/.config/zed is also listed
+    if sys.platform == "win32":
+        # Windows: Zed keeps its settings under %APPDATA%\Zed, not ~/.config/zed
+        expected.discard(".config/zed/settings.json")
+        expected.add("AppData/Roaming/Zed/settings.json")
     assert expected <= found, expected - found
 
 
