@@ -28,7 +28,7 @@ inputs:
   diff-base:
     description: >
       Git ref to compare against (pull-request mode, OZ-034). Empty (default) = full scan.
-      On pull_request use `${{ github.event.pull_request.base.sha }}` and check out with fetch-depth: 0.
+      On pull_request pass github.event.pull_request.base.sha and check out with fetch-depth: 0.
     default: ""
   trust-repo:
     description: >

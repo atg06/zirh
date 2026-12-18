@@ -4,6 +4,7 @@ OZ-026 = untrusted-repository mode, OZ-027 = security-relevant files are never s
 import hashlib
 import json
 import os
+import sys
 import time
 
 import pytest
@@ -295,7 +296,7 @@ def test_lone_surrogate_secret_does_not_abort_the_scan(write, tmp_path, run_cli)
         assert "abcdefghijklmnop" not in out
 
 
-@pytest.mark.skipif(os.name == "nt", reason="NTFS file names are UTF-16: a non-UTF-8 byte name cannot exist on Windows")
+@pytest.mark.skipif(os.name == "nt" or sys.platform == "darwin", reason="NTFS and APFS cannot store a non-UTF-8 byte file name")
 def test_non_utf8_file_name_with_output_file(tmp_path, run_cli):
     """OZ-001 (#9): file named b'\\xff\\xfe.txt' + `-o out.sarif` (how action.yml runs) still writes the report."""
     name = os.fsencode(str(tmp_path / "d")) + b"/\xff\xfe.txt"
