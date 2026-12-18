@@ -41,3 +41,5 @@ jobs:
       - uses: ./
         with:
           fail-on: medium
+          # Own code only: apply .zirh.yml, which excludes the intentionally vulnerable fixtures.
+          trust-repo: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
