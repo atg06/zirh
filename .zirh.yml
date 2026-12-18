@@ -1,5 +1,6 @@
 # Zirh's own configuration for scanning this repository.
 exclude:
+  - build/               # copy created by `pip install` in the self-scan (uses: ./)
   - examples/            # intentionally vulnerable demo repository
   - tests/
   - bench/               # benchmark corpus of fake vulnerable samples (OZ-038)
